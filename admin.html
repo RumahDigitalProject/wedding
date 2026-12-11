@@ -12,10 +12,12 @@
       --primary: #7b1f26;
       --primary-dark: #580b0b;
       --accent: #354a5f;
+      --gold: #d97706;
       --bg: #f4f6f9;
       --card: #ffffff;
       --border: #e0e4e8;
       --text: #2c3e50;
+      --muted: #64748b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,7 +25,7 @@
       font-family: 'Poppins', sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 60px;
+      padding-bottom: 70px;
       overflow-x: hidden;
     }
 
@@ -50,7 +52,7 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 20px auto;
       padding: 0 15px;
     }
@@ -71,6 +73,7 @@
       font-size: 13px;
       cursor: pointer;
       transition: 0.2s;
+      font-family: 'Poppins', sans-serif;
     }
     .tab-btn.active {
       background: var(--primary);
@@ -108,7 +111,7 @@
     .form-group small {
       display: block;
       font-size: 11px;
-      color: #7f8c8d;
+      color: var(--muted);
       margin-top: 3px;
     }
 
@@ -121,6 +124,7 @@
       font-size: 13px;
       background: #fff;
       transition: 0.2s;
+      color: var(--text);
     }
     input:focus, textarea:focus, select:focus {
       outline: none;
@@ -165,23 +169,54 @@
 
     .rek-row {
       background: #f8fafc;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 14px;
+      border-radius: 12px;
       border: 1px solid #e2e8f0;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       position: relative;
+    }
+    .rek-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-right: 68px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bank-logo-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 10px 3px 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .bank-logo-chip img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #f1f5f9;
+      padding: 2px;
     }
     .btn-remove-rek {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 12px;
+      right: 12px;
       background: #fee2e2;
       color: #dc2626;
       border: none;
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 5px 9px;
       font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
+      font-family: 'Poppins', sans-serif;
     }
 
     .btn {
@@ -201,7 +236,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 12px; padding: 8px 12px; }
+    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 12px; padding: 9px 12px; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .client-item {
@@ -216,6 +251,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 8px;
       margin-bottom: 8px;
     }
     .client-name { font-weight: 700; font-size: 15px; color: var(--primary); }
@@ -226,15 +262,21 @@
       padding: 3px 8px;
       border-radius: 6px;
       font-weight: 600;
+      white-space: nowrap;
     }
-    .client-meta { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+    .client-meta { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
     .client-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
     }
+    @media (min-width: 520px) {
+      .client-actions {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
     .btn-sm {
-      padding: 7px 8px;
+      padding: 8px 8px;
       font-size: 11px;
       border-radius: 6px;
       border: none;
@@ -242,10 +284,107 @@
       cursor: pointer;
       text-align: center;
       text-decoration: none;
+      font-family: 'Poppins', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
     .btn-copy { background: #e0f2fe; color: #0369a1; }
     .btn-edit { background: #fef3c7; color: #b45309; }
+    .btn-ucapan { background: #ede9fe; color: #5b21b6; }
     .btn-del { background: #fee2e2; color: #b91c1c; }
+
+    /* PANEL KELOLA UCAPAN RSVP */
+    .ucapan-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    }
+    .ucapan-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #edf2f7;
+      flex-wrap: wrap;
+    }
+    .ucapan-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .ucapan-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+    }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .ucapan-row {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ucapan-row-body { flex: 1; }
+    .ucapan-row-name { font-size: 13px; font-weight: 700; color: #1e293b; }
+    .kehadiran-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .tag-hadir { background: #dcfce7; color: #166534; }
+    .tag-tidak { background: #fee2e2; color: #991b1b; }
+    .ucapan-row-text { font-size: 12px; color: #334155; margin: 6px 0; line-height: 1.5; white-space: pre-wrap; }
+    .ucapan-row-time { font-size: 11px; color: var(--muted); }
+    .btn-del-ucapan {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      flex-shrink: 0;
+    }
 
     .overlay-loading {
       position: fixed;
@@ -282,7 +421,7 @@
   <div id="dashboardSection">
     <div class="navbar">
       <h1><i class="fa-solid fa-rings-wedding"></i> Admin Undangan</h1>
-      <span class="navbar-badge">Akses Langsung</span>
+      <span class="navbar-badge">Multi-Tema & RSVP</span>
     </div>
 
     <div class="container">
@@ -295,24 +434,41 @@
         </button>
       </div>
 
+      <!-- TAB FORM INPUT / EDIT KLIEN -->
       <div id="viewForm">
         <form id="clientForm">
           <div class="card">
-            <div class="card-title"><i class="fa-solid fa-link"></i> 1. Kode URL, Tema & Tampilan Cover</div>
+            <div class="card-title"><i class="fa-solid fa-link"></i> 1. Kode URL, Tema, Musik & Cover</div>
             
             <div class="form-group">
               <label>Kode Unik Undangan (Slug URL) *</label>
               <input type="text" id="kodeId" placeholder="contoh: nadila-erik" required>
-              <small>Gunakan huruf kecil tanpa spasi (pakai tanda hubung). Ini menjadi alamat link: <b>?id=nadila-erik</b></small>
+              <small>Gunakan huruf kecil tanpa spasi (pakai tanda hubung). Contoh link: <b>?id=nadila-erik</b></small>
             </div>
 
             <div class="form-group">
               <label>Tema / Desain Undangan *</label>
               <select id="temaUndangan">
-                <option value="tema-jawa">Tema Jawa Elegan</option>
-                <option value="tema-floral">Tema Floral Minimalis</option>
-                <option value="tema-modern">Tema Modern Gold</option>
+                <option value="tema-jawa">Tema Jawa Elegan (tema-jawa)</option>
+                <option value="tema-floral">Tema Floral Minimalis (tema-floral)</option>
+                <option value="tema-modern">Tema Modern Gold (tema-modern)</option>
               </select>
+              <small>Digunakan oleh router <code>index.html</code> untuk mengarahkan tamu ke folder tema yang sesuai.</small>
+            </div>
+
+            <div class="form-group">
+              <label>Musik Latar Undangan *</label>
+              <select id="musikPreset" onchange="toggleCustomMusicInput()">
+                <option value="music.mp3">Default Bawaan (music.mp3)</option>
+                <option value="music-jawa.mp3">Nuansa Jawa / Gamelan (music-jawa.mp3)</option>
+                <option value="music-romantis.mp3">Akustik Romantis (music-romantis.mp3)</option>
+                <option value="music-piano.mp3">Instrumental Piano (music-piano.mp3)</option>
+                <option value="custom">URL / Link MP3 Kustom...</option>
+              </select>
+              <div id="customMusicWrapper" class="hidden" style="margin-top: 8px;">
+                <input type="url" id="musikCustomUrl" placeholder="https://contoh.com/lagu-klien.mp3">
+              </div>
+              <small>Pastikan file MP3 preset tersedia di folder undangan atau berupa URL langsung (.mp3) yang bisa diputar.</small>
             </div>
 
             <div class="form-group">
@@ -412,7 +568,7 @@
           </div>
 
           <div class="card">
-            <div class="card-title"><i class="fa-solid fa-gift"></i> 5. Rekening / E-Wallet & Konfirmasi WA</div>
+            <div class="card-title"><i class="fa-solid fa-gift"></i> 5. Rekening / E-Wallet (Logo Otomatis) & WA</div>
             <div class="form-group">
               <label>Nomor WhatsApp Penerima Konfirmasi Gift *</label>
               <input type="text" id="waKonfirmasi" placeholder="6285735600424 (Awali dengan 62)" required>
@@ -429,7 +585,7 @@
             <div class="form-group">
               <div class="upload-box">
                 <input type="file" id="fileGaleri" accept="image/*" multiple onchange="previewMultiple(this)">
-                <small style="margin-top:6px;">Bisa langsung pilih banyak foto sekaligus (disarankan 8 foto).</small>
+                <small style="margin-top:6px;">Bisa langsung pilih banyak foto sekaligus (disarankan 8 foto). Jika tidak memilih foto baru saat edit, foto lama tetap dipakai.</small>
                 <div id="galeriPreviewGrid" class="galeri-preview-grid"></div>
               </div>
             </div>
@@ -444,8 +600,34 @@
         </form>
       </div>
 
+      <!-- TAB DAFTAR KLIEN & KELOLA UCAPAN -->
       <div id="viewList" class="hidden">
         <div id="clientListContainer"></div>
+
+        <div id="ucapanManagerPanel" class="ucapan-panel hidden">
+          <div class="ucapan-panel-header">
+            <div>
+              <div class="ucapan-panel-title" id="ucapanPanelTitle">Kelola Ucapan RSVP</div>
+              <small style="color: var(--muted);" id="ucapanPanelSubtitle">Pilih klien untuk melihat atau menghapus ucapan.</small>
+            </div>
+            <button type="button" class="btn-sm btn-secondary" onclick="closeUcapanManager()">
+              <i class="fa-solid fa-xmark"></i> Tutup
+            </button>
+          </div>
+
+          <div class="ucapan-toolbar">
+            <div class="filter-group">
+              <button type="button" class="filter-pill active" data-filter="all" onclick="setUcapanFilter('all', this)">Semua (<span id="countAllUcapan">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="Hadir" onclick="setUcapanFilter('Hadir', this)">Hadir (<span id="countHadirUcapan">0</span>)</button>
+              <button type="button" class="filter-pill" data-filter="Tidak Hadir" onclick="setUcapanFilter('Tidak Hadir', this)">Tidak Hadir (<span id="countTidakUcapan">0</span>)</button>
+            </div>
+            <button type="button" class="btn-sm btn-del" onclick="deleteAllClientUcapan()">
+              <i class="fa-solid fa-trash-can"></i> Hapus Semua Ucapan
+            </button>
+          </div>
+
+          <div id="ucapanAdminList"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -467,15 +649,128 @@
       appId: "1:327006276260:web:338be44b66c2497546b431"
     };
 
-    const CLOUDINARY_CLOUD_NAME = "ajdfufmd";
+    const CLOUDINARY_CLOUD_NAME = "ISI_CLOUD_NAME_CLOUDINARY";
     const CLOUDINARY_UPLOAD_PRESET = "undangan_preset";
     const BASE_UNDANGAN_URL = "https://rumahdigitalproject.github.io/wedding/";
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    // Pemetaan logo otomatis berdasarkan nama bank / e-wallet
+    const BANK_LOGO_MAP = {
+      BCA: { label: "BCA", logo: "bca.webp" },
+      BRI: { label: "BRI", logo: "bri.webp" },
+      BNI: { label: "BNI", logo: "bni.webp" },
+      Mandiri: { label: "Mandiri", logo: "mandiri.webp" },
+      SeaBank: { label: "SeaBank", logo: "seabank.webp" },
+      ShopeePay: { label: "ShopeePay", logo: "shopee.webp" },
+      DANA: { label: "DANA", logo: "dana.webp" }
+    };
+
+    const PRESET_MUSIK = [
+      "music.mp3",
+      "music-jawa.mp3",
+      "music-romantis.mp3",
+      "music-piano.mp3"
+    ];
+
     let existingGaleriUrls = [];
-    loadClientList();
+    let latestDatabaseSnapshot = {};
+    let activeUcapanClientId = null;
+    let activeUcapanFilter = "all";
+
+    window.getBankMeta = function(bankName) {
+      const clean = (bankName || "").trim();
+      if (BANK_LOGO_MAP[clean]) {
+        return {
+          bank: clean,
+          label: BANK_LOGO_MAP[clean].label,
+          logo: BANK_LOGO_MAP[clean].logo
+        };
+      }
+      const upper = clean.toUpperCase();
+      const matchedKey = Object.keys(BANK_LOGO_MAP).find(k => k.toUpperCase() === upper);
+      if (matchedKey) {
+        return {
+          bank: matchedKey,
+          label: BANK_LOGO_MAP[matchedKey].label,
+          logo: BANK_LOGO_MAP[matchedKey].logo
+        };
+      }
+      return {
+        bank: clean || "BANK",
+        label: clean || "BANK",
+        logo: "bank-default.webp"
+      };
+    };
+
+    window.updateRekRowPreview = function(rowEl) {
+      if (!rowEl) return;
+      const selectEl = rowEl.querySelector(".rek-bank-select");
+      const customWrap = rowEl.querySelector(".rek-custom-wrap");
+      const customInput = rowEl.querySelector(".rek-bank-custom");
+      const badgeText = rowEl.querySelector(".bank-badge-label");
+      const badgeImg = rowEl.querySelector(".bank-badge-img");
+
+      const selectedVal = selectEl.value;
+      if (selectedVal === "LAINNYA") {
+        customWrap.classList.remove("hidden");
+        customInput.required = true;
+      } else {
+        customWrap.classList.add("hidden");
+        customInput.required = false;
+      }
+
+      const activeBankName = selectedVal === "LAINNYA" ? customInput.value : selectedVal;
+      const meta = window.getBankMeta(activeBankName);
+      if (badgeText) badgeText.textContent = meta.label;
+      if (badgeImg) {
+        badgeImg.alt = meta.label;
+        badgeImg.src = meta.logo;
+        badgeImg.onerror = function() {
+          this.style.display = "none";
+        };
+        badgeImg.onload = function() {
+          this.style.display = "inline-block";
+        };
+      }
+    };
+
+    window.toggleCustomMusicInput = function() {
+      const presetVal = document.getElementById("musikPreset").value;
+      const wrap = document.getElementById("customMusicWrapper");
+      const customInput = document.getElementById("musikCustomUrl");
+      if (presetVal === "custom") {
+        wrap.classList.remove("hidden");
+        customInput.required = true;
+      } else {
+        wrap.classList.add("hidden");
+        customInput.required = false;
+      }
+    };
+
+    function getSelectedMusicValue() {
+      const presetVal = document.getElementById("musikPreset").value;
+      if (presetVal === "custom") {
+        return document.getElementById("musikCustomUrl").value.trim() || "music.mp3";
+      }
+      return presetVal;
+    }
+
+    function setMusicFieldValue(musicVal) {
+      const val = (musicVal || "music.mp3").trim();
+      const selectEl = document.getElementById("musikPreset");
+      const customInput = document.getElementById("musikCustomUrl");
+
+      if (PRESET_MUSIK.includes(val)) {
+        selectEl.value = val;
+        customInput.value = "";
+      } else {
+        selectEl.value = "custom";
+        customInput.value = val;
+      }
+      window.toggleCustomMusicInput();
+    }
 
     async function uploadToCloudinary(file) {
       const formData = new FormData();
@@ -529,16 +824,26 @@
 
         const rekeningList = [];
         document.querySelectorAll(".rek-row").forEach(row => {
-          const bank = row.querySelector(".rek-bank").value.trim();
+          const selectVal = row.querySelector(".rek-bank-select").value;
+          const customBank = row.querySelector(".rek-bank-custom").value.trim();
+          const rawBankName = selectVal === "LAINNYA" ? customBank : selectVal;
+          const meta = window.getBankMeta(rawBankName);
+
           const nomor = row.querySelector(".rek-nomor").value.trim();
           const nama = row.querySelector(".rek-nama").value.trim();
-          if (bank && nomor && nama) {
-            rekeningList.push({ bank, nomor, atasNama: nama });
+          if (meta.bank && nomor && nama) {
+            rekeningList.push({
+              bank: meta.bank,
+              logo: meta.logo,
+              nomor,
+              atasNama: nama
+            });
           }
         });
 
         const infoData = {
           tema: document.getElementById("temaUndangan").value,
+          musik: getSelectedMusicValue(),
           namaPanggilan: document.getElementById("namaPanggilan").value.trim(),
           coverFoto: urlCover,
           bingkaiFoto: urlBingkai,
@@ -572,7 +877,7 @@
         await set(ref(db, `undangan/${kodeId}/info`), infoData);
 
         hideLoading();
-        alert(`Berhasil! Undangan "${infoData.namaPanggilan}" sudah aktif.`);
+        alert(`Berhasil! Undangan "${infoData.namaPanggilan}" (${infoData.tema}) sudah aktif.`);
         resetForm();
         switchTab("list");
 
@@ -588,15 +893,17 @@
       
       onValue(ref(db, "undangan"), (snapshot) => {
         container.innerHTML = "";
-        const data = snapshot.val();
-        if (!data) {
-          countEl.textContent = "0";
-          container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px; padding:30px;">Belum ada data undangan klien.</p>`;
-          return;
-        }
+        const data = snapshot.val() || {};
+        latestDatabaseSnapshot = data;
 
         const keys = Object.keys(data);
         countEl.textContent = keys.length;
+
+        if (keys.length === 0) {
+          container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px; padding:30px;">Belum ada data undangan klien.</p>`;
+          window.closeUcapanManager();
+          return;
+        }
 
         keys.forEach(kode => {
           const info = data[kode].info;
@@ -608,28 +915,36 @@
           card.className = "client-item";
           card.innerHTML = `
             <div class="client-header">
-              <div class="client-name">${info.namaPanggilan}</div>
-              <span class="client-badge">ID: ${kode}</span>
+              <div class="client-name">${escapeHtml(info.namaPanggilan || kode)}</div>
+              <span class="client-badge">ID: ${escapeHtml(kode)}</span>
             </div>
             <div class="client-meta">
-              <i class="fa-solid fa-palette"></i> ${info.tema || "tema-jawa"} &bull;
-              <i class="fa-regular fa-calendar"></i> ${info.acara?.tanggalTeks || "-"} &bull; 
-              <i class="fa-regular fa-comment"></i> ${jumlahUcapan} Ucapan
+              <i class="fa-solid fa-palette"></i> ${escapeHtml(info.tema || "tema-jawa")} &bull;
+              <i class="fa-solid fa-music"></i> ${escapeHtml(info.musik || "music.mp3")} &bull;
+              <i class="fa-regular fa-calendar"></i> ${escapeHtml(info.acara?.tanggalTeks || "-")} &bull; 
+              <i class="fa-regular fa-comment"></i> <b>${jumlahUcapan}</b> Ucapan
             </div>
             <div class="client-actions">
-              <button class="btn-sm btn-copy" onclick="copyClientLink('${fullLink}')">
+              <button type="button" class="btn-sm btn-copy" onclick="copyClientLink('${fullLink}')">
                 <i class="fa-regular fa-copy"></i> Salin Link
               </button>
-              <button class="btn-sm btn-edit" onclick="editClient('${kode}')">
+              <button type="button" class="btn-sm btn-edit" onclick="editClient('${kode}')">
                 <i class="fa-solid fa-pen"></i> Edit
               </button>
-              <button class="btn-sm btn-del" onclick="deleteClient('${kode}', '${info.namaPanggilan}')">
+              <button type="button" class="btn-sm btn-ucapan" onclick="openUcapanManager('${kode}')">
+                <i class="fa-solid fa-comments"></i> Ucapan (${jumlahUcapan})
+              </button>
+              <button type="button" class="btn-sm btn-del" onclick="deleteClient('${kode}', '${escapeJsAttr(info.namaPanggilan || kode)}')">
                 <i class="fa-solid fa-trash"></i> Hapus
               </button>
             </div>
           `;
           container.appendChild(card);
         });
+
+        if (activeUcapanClientId && latestDatabaseSnapshot[activeUcapanClientId]) {
+          renderUcapanManagerList();
+        }
       });
     }
 
@@ -643,6 +958,7 @@
         document.getElementById("kodeId").value = kode;
         document.getElementById("kodeId").readOnly = true;
         document.getElementById("temaUndangan").value = info.tema || "tema-jawa";
+        setMusicFieldValue(info.musik || "music.mp3");
         document.getElementById("namaPanggilan").value = info.namaPanggilan || "";
 
         setPreview("urlCover", "prevCover", info.coverFoto);
@@ -690,9 +1006,112 @@
     };
 
     window.deleteClient = async (kode, nama) => {
-      if (confirm(`Yakin ingin menghapus undangan "${nama}" (${kode}) beserta semua ucapannya?`)) {
+      if (confirm(`Yakin ingin menghapus undangan "${nama}" (${kode}) beserta semua ucapannya di Firebase?\n\nCatatan: File foto di Cloudinary tidak otomatis terhapus dan perlu dibersihkan manual bila perlu.`)) {
+        if (activeUcapanClientId === kode) {
+          window.closeUcapanManager();
+        }
         await remove(ref(db, `undangan/${kode}`));
       }
+    };
+
+    // =========================================================================
+    // 2. KELOLA / HAPUS UCAPAN RSVP PER KLIEN
+    // =========================================================================
+    window.openUcapanManager = (kode) => {
+      activeUcapanClientId = kode;
+      activeUcapanFilter = "all";
+
+      document.querySelectorAll(".filter-pill").forEach((pill, idx) => {
+        pill.classList.toggle("active", idx === 0);
+      });
+
+      const panel = document.getElementById("ucapanManagerPanel");
+      panel.classList.remove("hidden");
+      renderUcapanManagerList();
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    window.closeUcapanManager = () => {
+      activeUcapanClientId = null;
+      document.getElementById("ucapanManagerPanel").classList.add("hidden");
+    };
+
+    window.setUcapanFilter = (filterKey, btnEl) => {
+      activeUcapanFilter = filterKey;
+      document.querySelectorAll(".filter-pill").forEach(pill => pill.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderUcapanManagerList();
+    };
+
+    function renderUcapanManagerList() {
+      const listContainer = document.getElementById("ucapanAdminList");
+      if (!activeUcapanClientId || !listContainer) return;
+
+      const clientNode = latestDatabaseSnapshot[activeUcapanClientId] || {};
+      const namaPasangan = clientNode.info?.namaPanggilan || activeUcapanClientId;
+      document.getElementById("ucapanPanelTitle").textContent = `Ucapan RSVP — ${namaPasangan}`;
+      document.getElementById("ucapanPanelSubtitle").textContent = `Kode Klien: ${activeUcapanClientId}`;
+
+      const rawUcapan = clientNode.ucapan || {};
+      const entries = Object.entries(rawUcapan).map(([ucapanId, item]) => ({
+        id: ucapanId,
+        ...item
+      })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const hadirCount = entries.filter(e => e.kehadiran === "Hadir").length;
+      const tidakCount = entries.filter(e => e.kehadiran !== "Hadir").length;
+
+      document.getElementById("countAllUcapan").textContent = entries.length;
+      document.getElementById("countHadirUcapan").textContent = hadirCount;
+      document.getElementById("countTidakUcapan").textContent = tidakCount;
+
+      const filtered = entries.filter(item => {
+        if (activeUcapanFilter === "all") return true;
+        if (activeUcapanFilter === "Hadir") return item.kehadiran === "Hadir";
+        return item.kehadiran !== "Hadir";
+      });
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:12px; padding:20px;">Tidak ada ucapan pada filter ini.</p>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(item => {
+        const isHadir = item.kehadiran === "Hadir";
+        const tagClass = isHadir ? "tag-hadir" : "tag-tidak";
+        let waktuText = item.waktu || "";
+        const d = new Date(waktuText);
+        if (!isNaN(d) && waktuText) {
+          waktuText = d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) + " WIB";
+        }
+
+        return `
+          <div class="ucapan-row">
+            <div class="ucapan-row-body">
+              <div class="ucapan-row-name">
+                ${escapeHtml(item.nama || "Tamu")}
+                <span class="kehadiran-tag ${tagClass}">${escapeHtml(item.kehadiran || "Hadir")}</span>
+              </div>
+              <div class="ucapan-row-text">${escapeHtml(item.ucapan || "")}</div>
+              <div class="ucapan-row-time">${escapeHtml(waktuText)}</div>
+            </div>
+            <button type="button" class="btn-del-ucapan" onclick="deleteSingleUcapan('${activeUcapanClientId}', '${item.id}', '${escapeJsAttr(item.nama || "Tamu")}')">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.deleteSingleUcapan = async (kode, ucapanId, namaTamu) => {
+      if (!confirm(`Hapus ucapan dari "${namaTamu}"?`)) return;
+      await remove(ref(db, `undangan/${kode}/ucapan/${ucapanId}`));
+    };
+
+    window.deleteAllClientUcapan = async () => {
+      if (!activeUcapanClientId) return;
+      if (!confirm(`Yakin ingin menghapus SEMUA ucapan RSVP untuk klien "${activeUcapanClientId}"?`)) return;
+      await remove(ref(db, `undangan/${activeUcapanClientId}/ucapan`));
     };
 
     window.copyClientLink = (link) => {
@@ -712,34 +1131,52 @@
       document.getElementById("tabListBtn").classList.toggle("active", tab === "list");
     };
 
-    window.tambahRekening = (bank = "", nomor = "", nama = "") => {
+    window.tambahRekening = (bank = "BCA", nomor = "", nama = "") => {
       const container = document.getElementById("rekeningContainer");
       const div = document.createElement("div");
       div.className = "rek-row";
+
+      const knownKeys = Object.keys(BANK_LOGO_MAP);
+      const matched = knownKeys.find(k => k.toLowerCase() === (bank || "").trim().toLowerCase());
+      const selectValue = matched ? matched : (bank ? "LAINNYA" : "BCA");
+      const customBankValue = matched ? "" : (bank || "");
+      const initialMeta = window.getBankMeta(bank || "BCA");
+
       div.innerHTML = `
         <button type="button" class="btn-remove-rek" onclick="this.parentElement.remove()">Hapus</button>
+        <div class="rek-header-bar">
+          <span class="bank-logo-chip">
+            <img class="bank-badge-img" src="${initialMeta.logo}" alt="${escapeHtml(initialMeta.label)}" onload="this.style.display='inline-block'" onerror="this.style.display='none'">
+            <span class="bank-badge-label">${escapeHtml(initialMeta.label)}</span>
+          </span>
+        </div>
         <div class="form-group" style="margin-bottom:8px;">
-          <label>Bank / E-Wallet</label>
-          <select class="rek-bank">
-            <option value="BCA" ${bank === 'BCA' ? 'selected' : ''}>BCA</option>
-            <option value="BRI" ${bank === 'BRI' ? 'selected' : ''}>BRI</option>
-            <option value="BNI" ${bank === 'BNI' ? 'selected' : ''}>BNI</option>
-            <option value="Mandiri" ${bank === 'Mandiri' ? 'selected' : ''}>Mandiri</option>
-            <option value="SeaBank" ${bank === 'SeaBank' ? 'selected' : ''}>SeaBank</option>
-            <option value="ShopeePay" ${bank === 'ShopeePay' ? 'selected' : ''}>ShopeePay</option>
-            <option value="DANA" ${bank === 'DANA' ? 'selected' : ''}>DANA</option>
+          <label>Bank / E-Wallet (Logo Otomatis)</label>
+          <select class="rek-bank-select" onchange="updateRekRowPreview(this.closest('.rek-row'))">
+            <option value="BCA" ${selectValue === 'BCA' ? 'selected' : ''}>BCA</option>
+            <option value="BRI" ${selectValue === 'BRI' ? 'selected' : ''}>BRI</option>
+            <option value="BNI" ${selectValue === 'BNI' ? 'selected' : ''}>BNI</option>
+            <option value="Mandiri" ${selectValue === 'Mandiri' ? 'selected' : ''}>Mandiri</option>
+            <option value="SeaBank" ${selectValue === 'SeaBank' ? 'selected' : ''}>SeaBank</option>
+            <option value="ShopeePay" ${selectValue === 'ShopeePay' ? 'selected' : ''}>ShopeePay</option>
+            <option value="DANA" ${selectValue === 'DANA' ? 'selected' : ''}>DANA</option>
+            <option value="LAINNYA" ${selectValue === 'LAINNYA' ? 'selected' : ''}>Bank / E-Wallet Lainnya...</option>
           </select>
+          <div class="rek-custom-wrap ${selectValue === 'LAINNYA' ? '' : 'hidden'}" style="margin-top:8px;">
+            <input type="text" class="rek-bank-custom" value="${escapeHtml(customBankValue)}" placeholder="Nama Bank / E-Wallet (contoh: BSI, CIMB, GoPay)" oninput="updateRekRowPreview(this.closest('.rek-row'))">
+          </div>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
           <label>Nomor Rekening / HP</label>
-          <input type="text" class="rek-nomor" value="${nomor}" placeholder="3180465099" required>
+          <input type="text" class="rek-nomor" value="${escapeHtml(nomor)}" placeholder="3180465099" required>
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label>Atas Nama</label>
-          <input type="text" class="rek-nama" value="${nama}" placeholder="Nadila Septiana Putri" required>
+          <input type="text" class="rek-nama" value="${escapeHtml(nama)}" placeholder="Nadila Septiana Putri" required>
         </div>
       `;
       container.appendChild(div);
+      window.updateRekRowPreview(div);
     };
 
     window.previewSingle = (input, imgId) => {
@@ -774,6 +1211,8 @@
     window.resetForm = () => {
       document.getElementById("clientForm").reset();
       document.getElementById("kodeId").readOnly = false;
+      document.getElementById("temaUndangan").value = "tema-jawa";
+      setMusicFieldValue("music.mp3");
       existingGaleriUrls = [];
       document.getElementById("galeriPreviewGrid").innerHTML = "";
       ["prevCover", "prevBingkai", "prevWanita", "prevPria"].forEach(id => {
@@ -785,6 +1224,19 @@
       document.getElementById("rekeningContainer").innerHTML = "";
       window.tambahRekening();
     };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJsAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
 
     function showLoading(text) {
       document.getElementById("loadingText").textContent = text;
