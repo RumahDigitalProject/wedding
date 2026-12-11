@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Panel - Undangan Digital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary: #7b1f26;
+      --primary-dark: #580b0b;
+      --accent: #354a5f;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e0e4e8;
+      --text: #2c3e50;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .navbar h1 { font-size: 16px; font-weight: 600; }
+    .navbar-badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #34495e;
+    }
+    .form-group small {
+      display: block;
+      font-size: 11px;
+      color: #7f8c8d;
+      margin-top: 3px;
+    }
+
+    input[type="text"], input[type="datetime-local"], input[type="url"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      background: #fff;
+      transition: 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(123, 31, 38, 0.1);
+    }
+
+    .upload-box {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: #f8fafc;
+      position: relative;
+    }
+    .upload-box input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+    }
+    .preview-img {
+      width: 90px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid #ddd;
+      display: none;
+    }
+    .galeri-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .galeri-preview-grid img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+
+    .rek-row {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .btn-remove-rek {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 12px; padding: 8px 12px; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .client-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .client-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .client-name { font-weight: 700; font-size: 15px; color: var(--primary); }
+    .client-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .client-meta { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+    .client-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-sm {
+      padding: 7px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-copy { background: #e0f2fe; color: #0369a1; }
+    .btn-edit { background: #fef3c7; color: #b45309; }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+
+    .overlay-loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingOverlay" class="overlay-loading">
+    <div class="spinner"></div>
+    <p id="loadingText" style="font-size: 13px; font-weight: 600; color: var(--primary);">Memproses data...</p>
+  </div>
+
+  <div id="dashboardSection">
+    <div class="navbar">
+      <h1><i class="fa-solid fa-rings-wedding"></i> Admin Undangan</h1>
+      <span class="navbar-badge">Akses Langsung</span>
+    </div>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabFormBtn" onclick="switchTab('form')">
+          <i class="fa-solid fa-plus-circle"></i> Input / Edit Klien
+        </button>
+        <button class="tab-btn" id="tabListBtn" onclick="switchTab('list')">
+          <i class="fa-solid fa-users"></i> Daftar Klien (<span id="clientCount">0</span>)
+        </button>
+      </div>
+
+      <div id="viewForm">
+        <form id="clientForm">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-link"></i> 1. Kode URL, Tema & Tampilan Cover</div>
+            
+            <div class="form-group">
+              <label>Kode Unik Undangan (Slug URL) *</label>
+              <input type="text" id="kodeId" placeholder="contoh: nadila-erik" required>
+              <small>Gunakan huruf kecil tanpa spasi (pakai tanda hubung). Ini menjadi alamat link: <b>?id=nadila-erik</b></small>
+            </div>
+
+            <div class="form-group">
+              <label>Tema / Desain Undangan *</label>
+              <select id="temaUndangan">
+                <option value="tema-jawa">Tema Jawa Elegan</option>
+                <option value="tema-floral">Tema Floral Minimalis</option>
+                <option value="tema-modern">Tema Modern Gold</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Nama Panggilan Pasangan (Cover & Bingkai) *</label>
+              <input type="text" id="namaPanggilan" placeholder="contoh: Nadila & Erik" required>
+            </div>
+
+            <div class="form-group">
+              <label>Foto Background Cover & Parallax *</label>
+              <div class="upload-box">
+                <input type="file" id="fileCover" accept="image/*" onchange="previewSingle(this, 'prevCover')">
+                <input type="hidden" id="urlCover">
+                <img id="prevCover" class="preview-img" alt="Preview Cover">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Foto Bingkai Depan & Penutup *</label>
+              <div class="upload-box">
+                <input type="file" id="fileBingkai" accept="image/*" onchange="previewSingle(this, 'prevBingkai')">
+                <input type="hidden" id="urlBingkai">
+                <img id="prevBingkai" class="preview-img" alt="Preview Bingkai">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-venus"></i> 2. Mempelai Wanita</div>
+            <div class="form-group">
+              <label>Nama Lengkap Wanita *</label>
+              <input type="text" id="namaWanita" placeholder="NADILA SEPTIANA PUTRI" required>
+            </div>
+            <div class="form-group">
+              <label>Nama Orang Tua Wanita *</label>
+              <input type="text" id="ortuWanita" placeholder="Putri dari Bpk. Gianto & Ibu Juni" required>
+            </div>
+            <div class="form-group">
+              <label>Alamat Mempelai Wanita *</label>
+              <textarea id="alamatWanita" rows="2" placeholder="Ds. Tulungrejo RT 2 / RW 2, Kec. Gandusari" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Foto Mempelai Wanita *</label>
+              <div class="upload-box">
+                <input type="file" id="fileWanita" accept="image/*" onchange="previewSingle(this, 'prevWanita')">
+                <input type="hidden" id="urlWanita">
+                <img id="prevWanita" class="preview-img" alt="Preview Wanita">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-mars"></i> 3. Mempelai Pria</div>
+            <div class="form-group">
+              <label>Nama Lengkap Pria *</label>
+              <input type="text" id="namaPria" placeholder="ERIK AVIANTO" required>
+            </div>
+            <div class="form-group">
+              <label>Nama Orang Tua Pria *</label>
+              <input type="text" id="ortuPria" placeholder="Putra dari Bpk. Jumaat (Alm) & Ibu Suami (Almh)" required>
+            </div>
+            <div class="form-group">
+              <label>Alamat Mempelai Pria *</label>
+              <textarea id="alamatPria" rows="2" placeholder="Jl. Singodrono RT 1 / RW 5, Kota Batu" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Foto Mempelai Pria *</label>
+              <div class="upload-box">
+                <input type="file" id="filePria" accept="image/*" onchange="previewSingle(this, 'prevPria')">
+                <input type="hidden" id="urlPria">
+                <img id="prevPria" class="preview-img" alt="Preview Pria">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-calendar-day"></i> 4. Waktu & Lokasi Acara</div>
+            <div class="form-group">
+              <label>Teks Tanggal Acara (Tampil di Undangan) *</label>
+              <input type="text" id="tanggalTeks" placeholder="Selasa, 03 November 2026" required>
+            </div>
+            <div class="form-group">
+              <label>Waktu Mulai Acara (Untuk Hitung Mundur / Countdown) *</label>
+              <input type="datetime-local" id="tanggalCountdown" required>
+            </div>
+            <div class="form-group">
+              <label>Keterangan Jam Acara *</label>
+              <input type="text" id="jamAcara" placeholder="Pukul 10:00 WIB - Selesai" required>
+            </div>
+            <div class="form-group">
+              <label>Alamat Lokasi Acara *</label>
+              <textarea id="lokasiAcara" rows="2" placeholder="Kediaman Mempelai Wanita, Ds. Tulungrejo RT 02 / RW 05" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Link Google Maps *</label>
+              <input type="url" id="mapsUrl" placeholder="https://maps.app.goo.gl/..." required>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-gift"></i> 5. Rekening / E-Wallet & Konfirmasi WA</div>
+            <div class="form-group">
+              <label>Nomor WhatsApp Penerima Konfirmasi Gift *</label>
+              <input type="text" id="waKonfirmasi" placeholder="6285735600424 (Awali dengan 62)" required>
+            </div>
+
+            <div id="rekeningContainer"></div>
+            <button type="button" class="btn btn-secondary" onclick="tambahRekening()" style="margin-top:5px;">
+              <i class="fa-solid fa-plus"></i> Tambah Rekening / E-Wallet
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-images"></i> 6. Galeri Foto Prewedding (Pilih hingga 8 Foto)</div>
+            <div class="form-group">
+              <div class="upload-box">
+                <input type="file" id="fileGaleri" accept="image/*" multiple onchange="previewMultiple(this)">
+                <small style="margin-top:6px;">Bisa langsung pilih banyak foto sekaligus (disarankan 8 foto).</small>
+                <div id="galeriPreviewGrid" class="galeri-preview-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSubmit">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan & Publikasikan Undangan
+          </button>
+          <button type="button" class="btn btn-secondary" id="btnResetForm" onclick="resetForm()" style="margin-top:10px;">
+            Reset Form / Buat Baru
+          </button>
+        </form>
+      </div>
+
+      <div id="viewList" class="hidden">
+        <div id="clientListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // =========================================================================
+    // 1. KONFIGURASI FIREBASE & CLOUDINARY
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcxaNQihwf5SXmikebnSFFS3q1-wEXBUg",
+      authDomain: "undangan-digital-f4945.firebaseapp.com",
+      databaseURL: "https://undangan-digital-f4945-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "undangan-digital-f4945",
+      storageBucket: "undangan-digital-f4945.firebasestorage.app",
+      messagingSenderId: "327006276260",
+      appId: "1:327006276260:web:338be44b66c2497546b431"
+    };
+
+    const CLOUDINARY_CLOUD_NAME = "ISI_CLOUD_NAME_CLOUDINARY";
+    const CLOUDINARY_UPLOAD_PRESET = "undangan_preset";
+    const BASE_UNDANGAN_URL = "https://rumahdigitalproject.github.io/undangan/";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let existingGaleriUrls = [];
+    loadClientList();
+
+    async function uploadToCloudinary(file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, {
+        method: "POST",
+        body: formData
+      });
+      if (!res.ok) throw new Error("Gagal mengunggah foto ke Cloudinary");
+      const data = await res.json();
+      return data.secure_url.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+    }
+
+    document.getElementById("clientForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const rawKode = document.getElementById("kodeId").value.trim().toLowerCase();
+      const kodeId = rawKode.replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-");
+      if (!kodeId) return alert("Kode Unik Undangan tidak valid!");
+
+      showLoading("Mengunggah foto & menyimpan data ke Firebase...");
+
+      try {
+        const fileCover = document.getElementById("fileCover").files[0];
+        const urlCover = fileCover ? await uploadToCloudinary(fileCover) : document.getElementById("urlCover").value;
+
+        const fileBingkai = document.getElementById("fileBingkai").files[0];
+        const urlBingkai = fileBingkai ? await uploadToCloudinary(fileBingkai) : document.getElementById("urlBingkai").value;
+
+        const fileWanita = document.getElementById("fileWanita").files[0];
+        const urlWanita = fileWanita ? await uploadToCloudinary(fileWanita) : document.getElementById("urlWanita").value;
+
+        const filePria = document.getElementById("filePria").files[0];
+        const urlPria = filePria ? await uploadToCloudinary(filePria) : document.getElementById("urlPria").value;
+
+        if (!urlCover || !urlBingkai || !urlWanita || !urlPria) {
+          hideLoading();
+          return alert("Harap lengkapi semua foto utama (Cover, Bingkai, Wanita, Pria)!");
+        }
+
+        const galeriFiles = document.getElementById("fileGaleri").files;
+        let finalGaleriUrls = existingGaleriUrls;
+        
+        if (galeriFiles.length > 0) {
+          showLoading(`Mengunggah ${galeriFiles.length} foto galeri...`);
+          const uploadPromises = Array.from(galeriFiles).slice(0, 8).map(f => uploadToCloudinary(f));
+          finalGaleriUrls = await Promise.all(uploadPromises);
+        }
+
+        const rekeningList = [];
+        document.querySelectorAll(".rek-row").forEach(row => {
+          const bank = row.querySelector(".rek-bank").value.trim();
+          const nomor = row.querySelector(".rek-nomor").value.trim();
+          const nama = row.querySelector(".rek-nama").value.trim();
+          if (bank && nomor && nama) {
+            rekeningList.push({ bank, nomor, atasNama: nama });
+          }
+        });
+
+        const infoData = {
+          tema: document.getElementById("temaUndangan").value,
+          namaPanggilan: document.getElementById("namaPanggilan").value.trim(),
+          coverFoto: urlCover,
+          bingkaiFoto: urlBingkai,
+          wanita: {
+            namaLengkap: document.getElementById("namaWanita").value.trim(),
+            ortu: document.getElementById("ortuWanita").value.trim(),
+            alamat: document.getElementById("alamatWanita").value.trim(),
+            foto: urlWanita
+          },
+          pria: {
+            namaLengkap: document.getElementById("namaPria").value.trim(),
+            ortu: document.getElementById("ortuPria").value.trim(),
+            alamat: document.getElementById("alamatPria").value.trim(),
+            foto: urlPria
+          },
+          acara: {
+            tanggalTeks: document.getElementById("tanggalTeks").value.trim(),
+            tanggalCountdown: document.getElementById("tanggalCountdown").value,
+            jam: document.getElementById("jamAcara").value.trim(),
+            lokasi: document.getElementById("lokasiAcara").value.trim(),
+            mapsUrl: document.getElementById("mapsUrl").value.trim()
+          },
+          gift: {
+            waKonfirmasi: document.getElementById("waKonfirmasi").value.trim(),
+            rekening: rekeningList
+          },
+          galeri: finalGaleriUrls,
+          updatedAt: Date.now()
+        };
+
+        await set(ref(db, `undangan/${kodeId}/info`), infoData);
+
+        hideLoading();
+        alert(`Berhasil! Undangan "${infoData.namaPanggilan}" sudah aktif.`);
+        resetForm();
+        switchTab("list");
+
+      } catch (err) {
+        hideLoading();
+        alert("Terjadi kesalahan: " + err.message);
+      }
+    });
+
+    function loadClientList() {
+      const container = document.getElementById("clientListContainer");
+      const countEl = document.getElementById("clientCount");
+      
+      onValue(ref(db, "undangan"), (snapshot) => {
+        container.innerHTML = "";
+        const data = snapshot.val();
+        if (!data) {
+          countEl.textContent = "0";
+          container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px; padding:30px;">Belum ada data undangan klien.</p>`;
+          return;
+        }
+
+        const keys = Object.keys(data);
+        countEl.textContent = keys.length;
+
+        keys.forEach(kode => {
+          const info = data[kode].info;
+          if (!info) return;
+          const jumlahUcapan = data[kode].ucapan ? Object.keys(data[kode].ucapan).length : 0;
+          const fullLink = `${BASE_UNDANGAN_URL}?id=${kode}`;
+
+          const card = document.createElement("div");
+          card.className = "client-item";
+          card.innerHTML = `
+            <div class="client-header">
+              <div class="client-name">${info.namaPanggilan}</div>
+              <span class="client-badge">ID: ${kode}</span>
+            </div>
+            <div class="client-meta">
+              <i class="fa-solid fa-palette"></i> ${info.tema || "tema-jawa"} &bull;
+              <i class="fa-regular fa-calendar"></i> ${info.acara?.tanggalTeks || "-"} &bull; 
+              <i class="fa-regular fa-comment"></i> ${jumlahUcapan} Ucapan
+            </div>
+            <div class="client-actions">
+              <button class="btn-sm btn-copy" onclick="copyClientLink('${fullLink}')">
+                <i class="fa-regular fa-copy"></i> Salin Link
+              </button>
+              <button class="btn-sm btn-edit" onclick="editClient('${kode}')">
+                <i class="fa-solid fa-pen"></i> Edit
+              </button>
+              <button class="btn-sm btn-del" onclick="deleteClient('${kode}', '${info.namaPanggilan}')">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    window.editClient = async (kode) => {
+      showLoading("Memuat data klien...");
+      try {
+        const snap = await get(ref(db, `undangan/${kode}/info`));
+        if (!snap.exists()) return alert("Data tidak ditemukan!");
+        const info = snap.val();
+
+        document.getElementById("kodeId").value = kode;
+        document.getElementById("kodeId").readOnly = true;
+        document.getElementById("temaUndangan").value = info.tema || "tema-jawa";
+        document.getElementById("namaPanggilan").value = info.namaPanggilan || "";
+
+        setPreview("urlCover", "prevCover", info.coverFoto);
+        setPreview("urlBingkai", "prevBingkai", info.bingkaiFoto);
+        setPreview("urlWanita", "prevWanita", info.wanita?.foto);
+        setPreview("urlPria", "prevPria", info.pria?.foto);
+
+        document.getElementById("namaWanita").value = info.wanita?.namaLengkap || "";
+        document.getElementById("ortuWanita").value = info.wanita?.ortu || "";
+        document.getElementById("alamatWanita").value = info.wanita?.alamat || "";
+
+        document.getElementById("namaPria").value = info.pria?.namaLengkap || "";
+        document.getElementById("ortuPria").value = info.pria?.ortu || "";
+        document.getElementById("alamatPria").value = info.pria?.alamat || "";
+
+        document.getElementById("tanggalTeks").value = info.acara?.tanggalTeks || "";
+        document.getElementById("tanggalCountdown").value = info.acara?.tanggalCountdown || "";
+        document.getElementById("jamAcara").value = info.acara?.jam || "";
+        document.getElementById("lokasiAcara").value = info.acara?.lokasi || "";
+        document.getElementById("mapsUrl").value = info.acara?.mapsUrl || "";
+
+        document.getElementById("waKonfirmasi").value = info.gift?.waKonfirmasi || "";
+        const rekContainer = document.getElementById("rekeningContainer");
+        rekContainer.innerHTML = "";
+        if (info.gift?.rekening && info.gift.rekening.length > 0) {
+          info.gift.rekening.forEach(r => window.tambahRekening(r.bank, r.nomor, r.atasNama));
+        } else {
+          window.tambahRekening();
+        }
+
+        existingGaleriUrls = info.galeri || [];
+        const grid = document.getElementById("galeriPreviewGrid");
+        grid.innerHTML = "";
+        existingGaleriUrls.forEach(url => {
+          const img = document.createElement("img");
+          img.src = url;
+          grid.appendChild(img);
+        });
+
+        switchTab("form");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } finally {
+        hideLoading();
+      }
+    };
+
+    window.deleteClient = async (kode, nama) => {
+      if (confirm(`Yakin ingin menghapus undangan "${nama}" (${kode}) beserta semua ucapannya?`)) {
+        await remove(ref(db, `undangan/${kode}`));
+      }
+    };
+
+    window.copyClientLink = (link) => {
+      const namaTamu = prompt("Masukkan nama tamu (kosongkan jika untuk link umum):", "");
+      const finalUrl = namaTamu && namaTamu.trim() !== "" 
+        ? `${link}&to=${encodeURIComponent(namaTamu.trim())}` 
+        : link;
+      navigator.clipboard.writeText(finalUrl).then(() => {
+        alert("Link berhasil disalin:\n" + finalUrl);
+      });
+    };
+
+    window.switchTab = (tab) => {
+      document.getElementById("viewForm").classList.toggle("hidden", tab !== "form");
+      document.getElementById("viewList").classList.toggle("hidden", tab !== "list");
+      document.getElementById("tabFormBtn").classList.toggle("active", tab === "form");
+      document.getElementById("tabListBtn").classList.toggle("active", tab === "list");
+    };
+
+    window.tambahRekening = (bank = "", nomor = "", nama = "") => {
+      const container = document.getElementById("rekeningContainer");
+      const div = document.createElement("div");
+      div.className = "rek-row";
+      div.innerHTML = `
+        <button type="button" class="btn-remove-rek" onclick="this.parentElement.remove()">Hapus</button>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Bank / E-Wallet</label>
+          <select class="rek-bank">
+            <option value="BCA" ${bank === 'BCA' ? 'selected' : ''}>BCA</option>
+            <option value="BRI" ${bank === 'BRI' ? 'selected' : ''}>BRI</option>
+            <option value="BNI" ${bank === 'BNI' ? 'selected' : ''}>BNI</option>
+            <option value="Mandiri" ${bank === 'Mandiri' ? 'selected' : ''}>Mandiri</option>
+            <option value="SeaBank" ${bank === 'SeaBank' ? 'selected' : ''}>SeaBank</option>
+            <option value="ShopeePay" ${bank === 'ShopeePay' ? 'selected' : ''}>ShopeePay</option>
+            <option value="DANA" ${bank === 'DANA' ? 'selected' : ''}>DANA</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Nomor Rekening / HP</label>
+          <input type="text" class="rek-nomor" value="${nomor}" placeholder="3180465099" required>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Atas Nama</label>
+          <input type="text" class="rek-nama" value="${nama}" placeholder="Nadila Septiana Putri" required>
+        </div>
+      `;
+      container.appendChild(div);
+    };
+
+    window.previewSingle = (input, imgId) => {
+      const img = document.getElementById(imgId);
+      if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.style.display = "inline-block";
+      }
+    };
+
+    window.previewMultiple = (input) => {
+      const grid = document.getElementById("galeriPreviewGrid");
+      grid.innerHTML = "";
+      Array.from(input.files).slice(0, 8).forEach(file => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        grid.appendChild(img);
+      });
+    };
+
+    function setPreview(urlInputId, imgId, url) {
+      document.getElementById(urlInputId).value = url || "";
+      const img = document.getElementById(imgId);
+      if (url) {
+        img.src = url;
+        img.style.display = "inline-block";
+      } else {
+        img.style.display = "none";
+      }
+    }
+
+    window.resetForm = () => {
+      document.getElementById("clientForm").reset();
+      document.getElementById("kodeId").readOnly = false;
+      existingGaleriUrls = [];
+      document.getElementById("galeriPreviewGrid").innerHTML = "";
+      ["prevCover", "prevBingkai", "prevWanita", "prevPria"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+      });
+      ["urlCover", "urlBingkai", "urlWanita", "urlPria"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("rekeningContainer").innerHTML = "";
+      window.tambahRekening();
+    };
+
+    function showLoading(text) {
+      document.getElementById("loadingText").textContent = text;
+      document.getElementById("loadingOverlay").style.display = "flex";
+    }
+    function hideLoading() {
+      document.getElementById("loadingOverlay").style.display = "none";
+    }
+
+    window.tambahRekening();
+  </script>
+</body>
+</html>
