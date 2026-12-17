@@ -119,6 +119,10 @@
       background: #fff;
       color: var(--text);
     }
+    input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+    }
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
@@ -293,8 +297,12 @@
       align-items: center;
       gap: 8px;
     }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-success {
       background: var(--success);
       color: #fff;
@@ -311,6 +319,9 @@
       gap: 6px;
     }
     .btn-secondary { background: #e2e8f0; color: #334155; font-size: 12px; padding: 9px 12px; }
+    .search-box {
+      margin-bottom: 14px;
+    }
     .client-item {
       background: #fff;
       border: 1px solid var(--border);
@@ -515,7 +526,7 @@
           </div>
           <div class="form-group">
             <label>Link Google Maps *</label>
-            <input type="url" id="mapsUrl" placeholder="https://maps.app.goo.gl/..." required>
+            <input type="text" id="mapsUrl" placeholder="https://maps.app.goo.gl/..." required>
           </div>
         </div>
 
@@ -601,7 +612,7 @@
       </form>
     </div>
 
-    <!-- TAB 2: MASTER LOGO BANK (DENGAN TOMBOL SIMPAN KHUSUS & PREVIEW REAL-TIME) -->
+    <!-- TAB 2: MASTER LOGO BANK -->
     <div id="viewBank" class="hidden">
       <div class="card">
         <div class="card-title"><i class="fa-solid fa-building-columns"></i> Pengaturan Master Link Logo Bank</div>
@@ -626,6 +637,9 @@
 
     <!-- TAB 3: DAFTAR KLIEN & KELOLA UCAPAN -->
     <div id="viewList" class="hidden">
+      <div class="search-box">
+        <input type="text" id="searchClientInput" placeholder="Cari nama pasangan atau ID undangan..." oninput="renderClientList()">
+      </div>
       <div id="clientListContainer"></div>
 
       <div id="ucapanManagerPanel" class="ucapan-panel hidden">
@@ -888,7 +902,7 @@
     }
 
     // =========================================================================
-    // 3. MASTER LOGO BANK REAL-TIME DENGAN TOMBOL SIMPAN KHUSUS & PREVIEW
+    // 3. MASTER LOGO BANK REAL-TIME
     // =========================================================================
     function loadMasterBanks() {
       onValue(ref(db, "masterBank"), (snap) => {
@@ -947,24 +961,36 @@
       const rawLogo = document.getElementById(inputId).value.trim();
       const finalLogo = window.toDirectImageUrl(rawLogo);
 
-      await set(ref(db, `masterBank/${bankKey}`), finalLogo);
-      masterBankMap[bankKey] = finalLogo;
-      document.getElementById(inputId).value = finalLogo;
-      refreshAllRekeningRows();
-      alert(`Logo bank "${bankKey}" berhasil disimpan secara real-time!`);
+      try {
+        await set(ref(db, `masterBank/${bankKey}`), finalLogo);
+        masterBankMap[bankKey] = finalLogo;
+        document.getElementById(inputId).value = finalLogo;
+        refreshAllRekeningRows();
+        alert(`Logo bank "${bankKey}" berhasil disimpan secara real-time!`);
+      } catch (err) {
+        alert("Gagal menyimpan logo bank: " + err.message);
+      }
     };
 
     window.addMasterBank = async function() {
       const inputEl = document.getElementById("newBankNameInput");
       const bankName = inputEl.value.trim();
       if (!bankName) return alert("Masukkan nama bank terlebih dahulu.");
-      if (masterBankMap[bankName]) return alert("Nama bank tersebut sudah ada.");
 
-      await set(ref(db, `masterBank/${bankName}`), "");
-      masterBankMap[bankName] = "";
-      inputEl.value = "";
-      renderMasterBankList();
-      refreshAllRekeningRows();
+      const exists = Object.keys(masterBankMap).some(
+        k => k.toLowerCase() === bankName.toLowerCase()
+      );
+      if (exists) return alert("Nama bank tersebut sudah ada.");
+
+      try {
+        await set(ref(db, `masterBank/${bankName}`), "");
+        masterBankMap[bankName] = "";
+        inputEl.value = "";
+        renderMasterBankList();
+        refreshAllRekeningRows();
+      } catch (err) {
+        alert("Gagal menambah bank: " + err.message);
+      }
     };
 
     window.getBankLogoUrl = function(bankName) {
@@ -1032,9 +1058,15 @@
     // =========================================================================
     document.getElementById("clientForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const submitBtn = document.getElementById("btnSubmit");
       const rawKode = document.getElementById("kodeId").value.trim().toLowerCase();
-      const kodeId = rawKode.replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-");
+      const kodeId = rawKode.replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
       if (!kodeId) return alert("Kode unik undangan tidak valid!");
+
+      const mapsVal = document.getElementById("mapsUrl").value.trim();
+      if (!/^https?:\/\//i.test(mapsVal)) {
+        return alert("Link Google Maps harus diawali dengan http:// atau https://");
+      }
 
       const rekeningList = [];
       document.querySelectorAll(".rek-row").forEach(row => {
@@ -1083,7 +1115,7 @@
           tanggalCountdown: document.getElementById("tanggalCountdown").value,
           jam: document.getElementById("jamAcara").value.trim(),
           lokasi: document.getElementById("lokasiAcara").value.trim(),
-          mapsUrl: document.getElementById("mapsUrl").value.trim()
+          mapsUrl: mapsVal
         },
         gift: {
           waKonfirmasi: document.getElementById("waKonfirmasi").value.trim(),
@@ -1093,126 +1125,158 @@
         updatedAt: Date.now()
       };
 
-      await set(ref(db, `undangan/${kodeId}/info`), infoData);
-      alert(`Data "${infoData.namaPanggilan}" berhasil disimpan!`);
-      resetForm();
-      switchTab("list");
+      submitBtn.disabled = true;
+      try {
+        await set(ref(db, `undangan/${kodeId}/info`), infoData);
+        alert(`Data "${infoData.namaPanggilan}" berhasil disimpan!`);
+        resetForm();
+        switchTab("list");
+      } catch (err) {
+        alert("Gagal menyimpan data klien: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
 
     // =========================================================================
     // 5. DAFTAR KLIEN, EDIT, HAPUS & KELOLA UCAPAN RSVP REAL-TIME
     // =========================================================================
     function loadClientList() {
-      const container = document.getElementById("clientListContainer");
       const countEl = document.getElementById("clientCount");
 
       onValue(ref(db, "undangan"), (snapshot) => {
-        container.innerHTML = "";
         const data = snapshot.val() || {};
         latestSnapshot = data;
-        const keys = Object.keys(data);
-        countEl.textContent = keys.length;
+        countEl.textContent = Object.keys(data).length;
 
-        if (keys.length === 0) {
-          container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px; padding:30px;">Belum ada data klien.</p>`;
-          window.closeUcapanManager();
-          return;
-        }
-
-        keys.forEach(kode => {
-          const info = data[kode].info;
-          if (!info) return;
-          const jmlUcapan = data[kode].ucapan ? Object.keys(data[kode].ucapan).length : 0;
-          const link = `${BASE_UNDANGAN_URL}?id=${kode}`;
-
-          const card = document.createElement("div");
-          card.className = "client-item";
-          card.innerHTML = `
-            <div class="client-header">
-              <div class="client-name">${escapeHtml(info.namaPanggilan || kode)}</div>
-              <span class="client-badge">${escapeHtml(info.tema || "tema-1")}</span>
-            </div>
-            <div class="client-meta">
-              ID: <b>${escapeHtml(kode)}</b> &bull; Musik: <b>${escapeHtml(info.musik || "music.mp3")}</b> &bull; <b>${jmlUcapan}</b> Ucapan
-            </div>
-            <div class="client-actions">
-              <button type="button" class="btn-sm btn-copy" onclick="copyClientLink('${link}')">
-                <i class="fa-regular fa-copy"></i> Salin Link
-              </button>
-              <button type="button" class="btn-sm btn-edit" onclick="editClient('${kode}')">
-                <i class="fa-solid fa-pen"></i> Edit
-              </button>
-              <button type="button" class="btn-sm btn-ucapan" onclick="openUcapanManager('${kode}')">
-                <i class="fa-solid fa-comments"></i> Ucapan (${jmlUcapan})
-              </button>
-              <button type="button" class="btn-sm btn-del" onclick="deleteClient('${kode}', '${escapeJs(info.namaPanggilan || kode)}')">
-                <i class="fa-solid fa-trash"></i> Hapus
-              </button>
-            </div>
-          `;
-          container.appendChild(card);
-        });
+        renderClientList();
 
         if (activeUcapanClientId && latestSnapshot[activeUcapanClientId]) {
           renderUcapanManager();
+        } else if (activeUcapanClientId && !latestSnapshot[activeUcapanClientId]) {
+          window.closeUcapanManager();
         }
       });
     }
 
-    window.editClient = async (kode) => {
-      const snap = await get(ref(db, `undangan/${kode}/info`));
-      if (!snap.exists()) return alert("Data tidak ditemukan!");
-      const info = snap.val();
+    window.renderClientList = function() {
+      const container = document.getElementById("clientListContainer");
+      if (!container) return;
 
-      document.getElementById("kodeId").value = kode;
-      document.getElementById("kodeId").readOnly = true;
-      document.getElementById("temaUndangan").value = info.tema || "tema-1";
-      document.getElementById("judulMusik").value = info.musik || "";
-      document.getElementById("namaPanggilan").value = info.namaPanggilan || "";
+      const keyword = (document.getElementById("searchClientInput")?.value || "").trim().toLowerCase();
+      container.innerHTML = "";
 
-      document.getElementById("driveCover").value = info.coverFoto || "";
-      document.getElementById("driveBingkai").value = info.bingkaiFoto || "";
-      document.getElementById("driveWanita").value = info.wanita?.foto || "";
-      document.getElementById("drivePria").value = info.pria?.foto || "";
-      document.getElementById("driveGaleri").value = Array.isArray(info.galeri) ? info.galeri.join(", ") : "";
+      const keys = Object.keys(latestSnapshot).filter(kode => {
+        const info = latestSnapshot[kode]?.info;
+        if (!info) return false;
+        if (!keyword) return true;
+        const nama = (info.namaPanggilan || "").toLowerCase();
+        return kode.toLowerCase().includes(keyword) || nama.includes(keyword);
+      });
 
-      window.livePreviewLink("driveCover", "thumbCover", "statusCover", "urlCoverText");
-      window.livePreviewLink("driveBingkai", "thumbBingkai", "statusBingkai", "urlBingkaiText");
-      window.livePreviewLink("driveWanita", "thumbWanita", "statusWanita", "urlWanitaText");
-      window.livePreviewLink("drivePria", "thumbPria", "statusPria", "urlPriaText");
-      window.livePreviewGallery();
-
-      document.getElementById("namaWanita").value = info.wanita?.namaLengkap || "";
-      document.getElementById("ortuWanita").value = info.wanita?.ortu || "";
-      document.getElementById("alamatWanita").value = info.wanita?.alamat || "";
-
-      document.getElementById("namaPria").value = info.pria?.namaLengkap || "";
-      document.getElementById("ortuPria").value = info.pria?.ortu || "";
-      document.getElementById("alamatPria").value = info.pria?.alamat || "";
-
-      document.getElementById("tanggalTeks").value = info.acara?.tanggalTeks || "";
-      document.getElementById("tanggalCountdown").value = info.acara?.tanggalCountdown || "";
-      document.getElementById("jamAcara").value = info.acara?.jam || "";
-      document.getElementById("lokasiAcara").value = info.acara?.lokasi || "";
-      document.getElementById("mapsUrl").value = info.acara?.mapsUrl || "";
-
-      document.getElementById("waKonfirmasi").value = info.gift?.waKonfirmasi || "";
-      const rekContainer = document.getElementById("rekeningContainer");
-      rekContainer.innerHTML = "";
-      if (info.gift?.rekening && info.gift.rekening.length > 0) {
-        info.gift.rekening.forEach(r => window.tambahRekening(r.bank, r.nomor, r.atasNama));
-      } else {
-        window.tambahRekening();
+      if (keys.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color:#888; font-size:13px; padding:30px;">${keyword ? "Tidak ada klien yang cocok dengan pencarian." : "Belum ada data klien."}</p>`;
+        return;
       }
 
-      switchTab("form");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      keys.forEach(kode => {
+        const info = latestSnapshot[kode].info;
+        const jmlUcapan = latestSnapshot[kode].ucapan ? Object.keys(latestSnapshot[kode].ucapan).length : 0;
+        const link = `${BASE_UNDANGAN_URL}?id=${kode}`;
+
+        const card = document.createElement("div");
+        card.className = "client-item";
+        card.innerHTML = `
+          <div class="client-header">
+            <div class="client-name">${escapeHtml(info.namaPanggilan || kode)}</div>
+            <span class="client-badge">${escapeHtml(info.tema || "tema-1")}</span>
+          </div>
+          <div class="client-meta">
+            ID: <b>${escapeHtml(kode)}</b> &bull; Musik: <b>${escapeHtml(info.musik || "music.mp3")}</b> &bull; <b>${jmlUcapan}</b> Ucapan
+          </div>
+          <div class="client-actions">
+            <button type="button" class="btn-sm btn-copy" onclick="copyClientLink('${escapeJs(link)}')">
+              <i class="fa-regular fa-copy"></i> Salin Link
+            </button>
+            <button type="button" class="btn-sm btn-edit" onclick="editClient('${escapeJs(kode)}')">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button type="button" class="btn-sm btn-ucapan" onclick="openUcapanManager('${escapeJs(kode)}')">
+              <i class="fa-solid fa-comments"></i> Ucapan (${jmlUcapan})
+            </button>
+            <button type="button" class="btn-sm btn-del" onclick="deleteClient('${escapeJs(kode)}', '${escapeJs(info.namaPanggilan || kode)}')">
+              <i class="fa-solid fa-trash"></i> Hapus
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    };
+
+    window.editClient = async (kode) => {
+      try {
+        const snap = await get(ref(db, `undangan/${kode}/info`));
+        if (!snap.exists()) return alert("Data tidak ditemukan!");
+        const info = snap.val();
+
+        document.getElementById("kodeId").value = kode;
+        document.getElementById("kodeId").readOnly = true;
+        document.getElementById("temaUndangan").value = info.tema || "tema-1";
+        document.getElementById("judulMusik").value = info.musik || "";
+        document.getElementById("namaPanggilan").value = info.namaPanggilan || "";
+
+        document.getElementById("driveCover").value = info.coverFoto || "";
+        document.getElementById("driveBingkai").value = info.bingkaiFoto || "";
+        document.getElementById("driveWanita").value = info.wanita?.foto || "";
+        document.getElementById("drivePria").value = info.pria?.foto || "";
+        document.getElementById("driveGaleri").value = Array.isArray(info.galeri) ? info.galeri.join(", ") : "";
+
+        window.livePreviewLink("driveCover", "thumbCover", "statusCover", "urlCoverText");
+        window.livePreviewLink("driveBingkai", "thumbBingkai", "statusBingkai", "urlBingkaiText");
+        window.livePreviewLink("driveWanita", "thumbWanita", "statusWanita", "urlWanitaText");
+        window.livePreviewLink("drivePria", "thumbPria", "statusPria", "urlPriaText");
+        window.livePreviewGallery();
+
+        document.getElementById("namaWanita").value = info.wanita?.namaLengkap || "";
+        document.getElementById("ortuWanita").value = info.wanita?.ortu || "";
+        document.getElementById("alamatWanita").value = info.wanita?.alamat || "";
+
+        document.getElementById("namaPria").value = info.pria?.namaLengkap || "";
+        document.getElementById("ortuPria").value = info.pria?.ortu || "";
+        document.getElementById("alamatPria").value = info.pria?.alamat || "";
+
+        document.getElementById("tanggalTeks").value = info.acara?.tanggalTeks || "";
+        document.getElementById("tanggalCountdown").value = info.acara?.tanggalCountdown || "";
+        document.getElementById("jamAcara").value = info.acara?.jam || "";
+        document.getElementById("lokasiAcara").value = info.acara?.lokasi || "";
+        document.getElementById("mapsUrl").value = info.acara?.mapsUrl || "";
+
+        document.getElementById("waKonfirmasi").value = info.gift?.waKonfirmasi || "";
+        const rekContainer = document.getElementById("rekeningContainer");
+        rekContainer.innerHTML = "";
+        if (info.gift?.rekening && info.gift.rekening.length > 0) {
+          info.gift.rekening.forEach(r => window.tambahRekening(r.bank, r.nomor, r.atasNama));
+        } else {
+          window.tambahRekening();
+        }
+
+        switchTab("form");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        alert("Gagal memuat data klien: " + err.message);
+      }
     };
 
     window.deleteClient = async (kode, nama) => {
       if (confirm(`Hapus data undangan "${nama}" (${kode}) beserta ucapannya?`)) {
-        if (activeUcapanClientId === kode) window.closeUcapanManager();
-        await remove(ref(db, `undangan/${kode}`));
+        try {
+          if (activeUcapanClientId === kode) {
+            window.closeUcapanManager();
+          }
+          await remove(ref(db, `undangan/${kode}`));
+        } catch (err) {
+          alert("Gagal menghapus data klien: " + err.message);
+        }
       }
     };
 
@@ -1256,7 +1320,7 @@
               <div class="ucapan-row-text">${escapeHtml(item.ucapan || "")}</div>
               <div class="ucapan-row-time">${escapeHtml(item.waktu || "")}</div>
             </div>
-            <button type="button" class="btn-del-ucapan" onclick="deleteSingleUcapan('${activeUcapanClientId}', '${item.id}', '${escapeJs(item.nama || "Tamu")}')">
+            <button type="button" class="btn-del-ucapan" onclick="deleteSingleUcapan('${escapeJs(activeUcapanClientId)}', '${escapeJs(item.id)}', '${escapeJs(item.nama || "Tamu")}')">
               <i class="fa-solid fa-trash"></i> Hapus
             </button>
           </div>
@@ -1266,14 +1330,43 @@
 
     window.deleteSingleUcapan = async (kode, ucapanId, namaTamu) => {
       if (!confirm(`Hapus ucapan dari "${namaTamu}"?`)) return;
-      await remove(ref(db, `undangan/${kode}/ucapan/${ucapanId}`));
+      try {
+        await remove(ref(db, `undangan/${kode}/ucapan/${ucapanId}`));
+      } catch (err) {
+        alert("Gagal menghapus ucapan: " + err.message);
+      }
     };
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        alert("Link disalin:\n" + text);
+      } catch {
+        prompt("Salin link berikut secara manual:", text);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
 
     window.copyClientLink = (link) => {
       const tamu = prompt("Nama tamu (kosongkan jika link umum):", "");
       const sep = link.includes("?") ? "&" : "?";
       const finalUrl = tamu && tamu.trim() ? `${link}${sep}to=${encodeURIComponent(tamu.trim())}` : link;
-      navigator.clipboard.writeText(finalUrl).then(() => alert("Link disalin:\n" + finalUrl));
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalUrl)
+          .then(() => alert("Link disalin:\n" + finalUrl))
+          .catch(() => fallbackCopyText(finalUrl));
+      } else {
+        fallbackCopyText(finalUrl);
+      }
     };
 
     window.switchTab = (tab) => {
