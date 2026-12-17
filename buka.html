@@ -2,38 +2,132 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Membuka Undangan...</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    body {
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       justify-content: center;
       align-items: center;
-      font-family: Arial, sans-serif;
-      background: #fff7f7;
-      color: #580b0b;
-      text-align: center;
       padding: 20px;
+      font-family: 'Poppins', Arial, sans-serif;
+      background: linear-gradient(160deg, #fff7f7 0%, #f9ecec 100%);
+      color: #4a1419;
+      text-align: center;
     }
-    .box {
+
+    .router-card {
+      width: 100%;
       max-width: 420px;
-      background: #fff;
-      border: 1px solid #e5d4d4;
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      background: #ffffff;
+      border: 1px solid #ead5d7;
+      border-radius: 18px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 32px rgba(88, 11, 11, 0.08);
     }
-    small { display: block; margin-top: 10px; color: #666; word-break: break-all; }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 16px;
+      border: 4px solid #f2dcde;
+      border-top-color: #7b1f26;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .spinner.stopped {
+      animation: none;
+      border-top-color: #b91c1c;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #580b0b;
+      margin-bottom: 6px;
+    }
+
+    #statusText {
+      font-size: 13px;
+      color: #4b5563;
+      line-height: 1.55;
+      margin-bottom: 10px;
+    }
+
+    #detailText {
+      font-size: 11px;
+      color: #6b7280;
+      line-height: 1.5;
+      word-break: break-word;
+      background: #fafafa;
+      border: 1px solid #f1f5f9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .action-area {
+      display: none;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .action-area.show {
+      display: flex;
+    }
+
+    .btn-link {
+      display: inline-block;
+      text-decoration: none;
+      background: #7b1f26;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-link:hover {
+      background: #580b0b;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <p id="statusMsg">Menyiapkan undangan...</p>
-    <small id="detailMsg"></small>
-  </div>
+  <main class="router-card" role="status" aria-live="polite">
+    <div id="spinner" class="spinner"></div>
+    <h1 id="headingText">Membuka Undangan</h1>
+    <p id="statusText">Sedang memeriksa data undangan dan tema...</p>
+    <div id="detailText">Mempersiapkan rute undangan...</div>
+    <div id="actionArea" class="action-area">
+      <a id="manualOpenBtn" class="btn-link" href="#">Buka Halaman Undangan</a>
+      <button type="button" id="retryBtn" class="btn-link btn-secondary">Coba Lagi</button>
+    </div>
+  </main>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -49,54 +143,187 @@
       appId: "1:327006276260:web:338be44b66c2497546b431"
     };
 
+    // Peta folder tema relatif terhadap lokasi buka.html
+    const THEME_ROUTES = {
+      "tema-1": "./tema-1/index.html",
+      "tema1": "./tema-1/index.html",
+      "tema-2": "./tema-2/index.html",
+      "tema2": "./tema-2/index.html"
+    };
+
+    const DEFAULT_THEME = "tema-1";
+    const FETCH_TIMEOUT_MS = 9000;
+
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    const params = new URLSearchParams(window.location.search);
-    const kodeId = (params.get("id") || "").trim().toLowerCase();
-    const toParam = params.get("to");
+    const spinnerEl = document.getElementById("spinner");
+    const headingEl = document.getElementById("headingText");
+    const statusEl = document.getElementById("statusText");
+    const detailEl = document.getElementById("detailText");
+    const actionAreaEl = document.getElementById("actionArea");
+    const manualOpenBtn = document.getElementById("manualOpenBtn");
+    const retryBtn = document.getElementById("retryBtn");
 
-    const statusEl = document.getElementById("statusMsg");
-    const detailEl = document.getElementById("detailMsg");
-
-    function goToTheme(temaValue) {
-      const cleanTema = String(temaValue || "tema-1").trim().toLowerCase();
-
-      let targetPath = "./tema-1/index.html";
-      if (cleanTema === "tema-2" || cleanTema === "tema2") {
-        targetPath = "./tema-2/index.html";
-      }
-
-      const nextUrl = new URL(targetPath, window.location.href);
-
-      if (kodeId) nextUrl.searchParams.set("id", kodeId);
-      if (toParam) nextUrl.searchParams.set("to", toParam);
-
-      window.location.replace(nextUrl.toString());
+    function sanitizeKodeId(rawId) {
+      return String(rawId || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
     }
 
-    async function initRoute() {
-      if (!kodeId) {
-        goToTheme("tema-1");
+    function normalizeThemeKey(rawTema) {
+      const cleaned = String(rawTema || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "-");
+
+      if (THEME_ROUTES[cleaned]) return cleaned;
+      if (cleaned.includes("2")) return "tema-2";
+      return DEFAULT_THEME;
+    }
+
+    function getBaseDirectoryUrl() {
+      const loc = window.location;
+      const pathname = loc.pathname || "/";
+      // Jika pathname berakhir dengan '/', pakai langsung; jika berakhir nama file (mis. /buka.html), ambil folder induknya
+      const baseDirPath = pathname.endsWith("/")
+        ? pathname
+        : pathname.substring(0, pathname.lastIndexOf("/") + 1);
+      return `${loc.origin}${baseDirPath}`;
+    }
+
+    function buildTargetUrl(themeKey, kodeId, toParam) {
+      const routePath = THEME_ROUTES[normalizeThemeKey(themeKey)] || THEME_ROUTES[DEFAULT_THEME];
+      const cleanRelPath = routePath.replace(/^\.\//, "");
+      const targetUrl = new URL(cleanRelPath, getBaseDirectoryUrl());
+
+      if (kodeId) {
+        targetUrl.searchParams.set("id", kodeId);
+      }
+      if (toParam && String(toParam).trim() !== "") {
+        targetUrl.searchParams.set("to", String(toParam).trim());
+      }
+
+      return targetUrl.toString();
+    }
+
+    function showErrorState(title, message, detail, fallbackHref = "") {
+      spinnerEl.classList.add("stopped");
+      headingEl.textContent = title;
+      statusEl.textContent = message;
+      detailEl.textContent = detail;
+
+      if (fallbackHref) {
+        manualOpenBtn.href = fallbackHref;
+        manualOpenBtn.style.display = "inline-block";
+      } else {
+        manualOpenBtn.style.display = "none";
+      }
+
+      actionAreaEl.classList.add("show");
+    }
+
+    function redirectTo(url) {
+      if (!url || url === window.location.href) {
+        showErrorState(
+          "Rute Tidak Valid",
+          "Alamat tujuan sama dengan halaman saat ini.",
+          url || "-"
+        );
         return;
       }
 
+      manualOpenBtn.href = url;
+      detailEl.textContent = `Tujuan: ${url}`;
+
       try {
-        const snap = await get(ref(db, `undangan/${kodeId}/info`));
-        if (snap.exists()) {
-          const info = snap.val() || {};
-          goToTheme(info.tema || "tema-1");
-        } else {
-          statusEl.textContent = "Data undangan tidak ditemukan.";
-          detailEl.textContent = `Kode ID: ${kodeId}`;
+        window.location.replace(url);
+      } catch (_) {
+        window.location.href = url;
+      }
+
+      // Fallback jika browser menahan redirect otomatis
+      setTimeout(() => {
+        if (document.visibilityState === "visible") {
+          actionAreaEl.classList.add("show");
         }
-      } catch (err) {
-        statusEl.textContent = "Gagal memuat data undangan.";
-        detailEl.textContent = err?.message || "Periksa koneksi atau aturan Firebase.";
+      }, 2500);
+    }
+
+    async function getWithTimeout(dbRef, timeoutMs) {
+      let timerId = null;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => {
+          reject(new Error("Waktu koneksi ke database habis (timeout)."));
+        }, timeoutMs);
+      });
+
+      try {
+        return await Promise.race([get(dbRef), timeoutPromise]);
+      } finally {
+        if (timerId) clearTimeout(timerId);
       }
     }
 
-    initRoute();
+    async function resolveAndRedirect() {
+      spinnerEl.classList.remove("stopped");
+      headingEl.textContent = "Membuka Undangan";
+      statusEl.textContent = "Sedang memeriksa data undangan dan tema...";
+      actionAreaEl.classList.remove("show");
+
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawId = searchParams.get("id");
+      const toParam = searchParams.get("to");
+      const kodeId = sanitizeKodeId(rawId);
+
+      if (!kodeId) {
+        const fallbackUrl = buildTargetUrl(DEFAULT_THEME, "", toParam);
+        detailEl.textContent = "Parameter ?id= tidak diisi, mengarahkan ke tema default...";
+        redirectTo(fallbackUrl);
+        return;
+      }
+
+      detailEl.textContent = `Mencari data undangan untuk ID: "${kodeId}"...`;
+
+      try {
+        const clientSnap = await getWithTimeout(ref(db, `undangan/${kodeId}`), FETCH_TIMEOUT_MS);
+
+        if (!clientSnap.exists()) {
+          showErrorState(
+            "Undangan Tidak Ditemukan",
+            "Data klien dengan kode ID tersebut belum tersedia di database.",
+            `Kode ID: ${kodeId} | Path: undangan/${kodeId}`
+          );
+          return;
+        }
+
+        const clientData = clientSnap.val() || {};
+        const infoData = clientData.info || {};
+        const detectedTheme = infoData.tema || clientData.tema || DEFAULT_THEME;
+        const targetUrl = buildTargetUrl(detectedTheme, kodeId, toParam);
+
+        statusEl.textContent = `Tema terdeteksi: ${normalizeThemeKey(detectedTheme)}. Mengalihkan...`;
+        redirectTo(targetUrl);
+      } catch (err) {
+        const errMsg = err && err.message ? err.message : "Terjadi kesalahan saat membaca database.";
+        const fallbackUrl = buildTargetUrl(DEFAULT_THEME, kodeId, toParam);
+        showErrorState(
+          "Gagal Memuat Undangan",
+          "Terjadi kendala saat mengambil data tema dari Firebase.",
+          `ID: ${kodeId} | Detail: ${errMsg}`,
+          fallbackUrl
+        );
+      }
+    }
+
+    retryBtn.addEventListener("click", () => {
+      resolveAndRedirect();
+    });
+
+    resolveAndRedirect();
   </script>
 </body>
 </html>
