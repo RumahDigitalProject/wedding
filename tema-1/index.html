@@ -963,8 +963,8 @@
       display: flex; flex-direction: column; align-items: center;
       justify-content: center; gap: 4px;
     }
-    .bank-logo { position: absolute; top: 10px; right: 10px; }
-    .bank-logo img { width: 50px; height: auto; }
+    .bank-logo { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 6px; }
+    .bank-logo img { max-width: 64px; max-height: 28px; width: auto; height: auto; object-fit: contain; border-radius: 4px; }
     .bank-badge {
       font-family: 'Poppins', sans-serif;
       font-size: 11px;
@@ -1707,9 +1707,6 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  // =========================================================================
-  // 1. KONFIGURASI FIREBASE (SESUAIKAN databaseURL JIKA PERLU)
-  // =========================================================================
   const firebaseConfig = {
     apiKey: "AIzaSyBcxaNQihwf5SXmikebnSFFS3q1-wEXBUg",
     authDomain: "undangan-digital-f4945.firebaseapp.com",
@@ -1720,23 +1717,112 @@
     appId: "1:327006276260:web:338be44b66c2497546b431"
   };
 
+  // Sesuaikan path folder musik jika file lagu disimpan di subfolder, misal "./musik/" atau "../musik/"
+  const MUSIC_BASE_PATH = "./";
+
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  // Ambil parameter URL ?id=... dan ?to=...
   const urlParams = new URLSearchParams(window.location.search);
   const KODE_KLIEN = (urlParams.get("id") || "nadila-erik").trim().toLowerCase();
   const namaURL = urlParams.get("to");
 
-  // State global
   let targetCountdownMs = new Date(2026, 10, 3, 9, 0, 0).getTime();
   let waKonfirmasiTarget = "6285735600424";
+  let masterBankMap = {};
+  let latestInfoData = null;
   let allUcapan = [];
   let currentPage = 1;
   const itemsPerPage = 5;
 
+  // =========================================================================
+  // 1. UTILITAS GAMBAR GOOGLE DRIVE + FALLBACK & MUSIK
+  // =========================================================================
+  function extractDriveId(rawUrl) {
+    const val = String(rawUrl || "").trim();
+    if (!val) return "";
+
+    const mFileD = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (mFileD && mFileD[1]) return mFileD[1];
+
+    const mSlashD = val.match(/(?:^|\/)d\/([a-zA-Z0-9_-]+)/);
+    if (mSlashD && mSlashD[1]) return mSlashD[1];
+
+    const mId = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (mId && mId[1]) return mId[1];
+
+    const mLh3 = val.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    if (mLh3 && mLh3[1]) return mLh3[1];
+
+    if (/^[a-zA-Z0-9_-]{20,}$/.test(val)) return val;
+
+    return "";
+  }
+
+  function getCandidateImageUrls(rawUrl) {
+    const val = String(rawUrl || "").trim();
+    if (!val) return [];
+
+    const list = [];
+    const driveId = extractDriveId(val);
+
+    if (/^(https?:\/\/|\.\.?\/|\/|[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg|gif|svg)(\?.*)?$)/i.test(val)) {
+      list.push(val);
+    }
+
+    if (driveId) {
+      [
+        `https://lh3.googleusercontent.com/d/${driveId}`,
+        `https://drive.google.com/uc?export=view&id=${driveId}`,
+        `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`
+      ].forEach(u => {
+        if (!list.includes(u)) list.push(u);
+      });
+    }
+
+    if (list.length === 0) {
+      list.push(val);
+    }
+
+    return list;
+  }
+
+  function setImgWithFallback(imgEl, rawUrl, fallbackUrl = "") {
+    if (!imgEl) return;
+    const candidates = getCandidateImageUrls(rawUrl);
+    if (fallbackUrl && !candidates.includes(fallbackUrl)) {
+      candidates.push(fallbackUrl);
+    }
+    if (candidates.length === 0) return;
+
+    let idx = 0;
+    function attempt() {
+      if (idx >= candidates.length) return;
+      const url = candidates[idx++];
+      imgEl.onerror = attempt;
+      imgEl.src = url;
+    }
+    attempt();
+  }
+
+  function resolveMusicUrl(rawMusic) {
+    const clean = String(rawMusic || "").trim();
+    if (!clean) return `${MUSIC_BASE_PATH}music.mp3`;
+    if (/^https?:\/\//i.test(clean) || clean.startsWith("./") || clean.startsWith("../") || clean.startsWith("/")) {
+      return clean;
+    }
+    const fileName = /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(clean) ? clean : `${clean}.mp3`;
+    return `${MUSIC_BASE_PATH}${fileName}`;
+  }
+
+  function resolveBankLogo(bankName, fallbackLogo = "") {
+    const cleanBank = String(bankName || "").trim().toLowerCase();
+    const matchedKey = Object.keys(masterBankMap).find(k => k.toLowerCase() === cleanBank);
+    const masterUrl = matchedKey ? String(masterBankMap[matchedKey] || "").trim() : "";
+    return masterUrl || String(fallbackLogo || "").trim();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    // Nama tamu dari URL ?to=...
     const namaTamu = document.getElementById("namaTamu");
     if (namaTamu) {
       if (namaURL) {
@@ -1747,13 +1833,11 @@
       }
     }
 
-    // Animasi Scroll
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => entry.target.classList.toggle('muncul', entry.isIntersecting));
     }, { threshold: 0.15 });
     document.querySelectorAll('.animasi-scroll').forEach(el => observer.observe(el));
 
-    // Salin Rekening
     document.addEventListener("click", function (e) {
       const btn = e.target.closest(".copy-btn");
       if (!btn) return;
@@ -1763,7 +1847,6 @@
       }
     });
 
-    // Konfirmasi Gift ke WhatsApp
     const giftConfirmForm = document.getElementById("giftConfirmForm");
     if (giftConfirmForm) {
       giftConfirmForm.addEventListener("submit", function(e) {
@@ -1785,7 +1868,6 @@
       });
     }
 
-    // Kontrol Video & Audio
     const openBtn = document.getElementById("openBtn");
     const cover = document.getElementById("cover");
     const invitation = document.getElementById("invitation1") || document.querySelector(".invitation1");
@@ -1849,7 +1931,6 @@
     window.addEventListener("focus", () => isOpened && safePlay());
     window.addEventListener("beforeunload", () => safePause());
 
-    // Navigasi Menu Bawah
     document.querySelectorAll('#menuNavigasi a[href^="#"]').forEach(link => {
       link.addEventListener("click", e => {
         e.preventDefault();
@@ -1859,7 +1940,6 @@
       });
     });
 
-    // Countdown
     function countdown() {
       const target = targetCountdownMs;
       const endEvent = target + (15 * 60 * 60 * 1000);
@@ -1930,11 +2010,11 @@
     countdown();
 
     // =========================================================================
-    // 2. MUAT DATA PROFIL, ACARA, REKENING & GALERI DARI FIREBASE
+    // 2. MUAT MASTER BANK & DATA PROFIL KLIEN SECARA REAL-TIME
     // =========================================================================
-    onValue(ref(db, `undangan/${KODE_KLIEN}/info`), (snapshot) => {
-      const info = snapshot.val();
+    function applyClientInfo(info) {
       if (!info) return;
+      latestInfoData = info;
 
       const namaPasangan = info.namaPanggilan || "Nadila & Erik";
       document.title = `The Wedding of ${namaPasangan}`;
@@ -1945,34 +2025,49 @@
       if (document.getElementById("frameDate")) document.getElementById("frameDate").textContent = tanggalTeks.toUpperCase();
       if (document.getElementById("tglAcara")) document.getElementById("tglAcara").textContent = tanggalTeks;
 
+      // Musik dari judul / nama file yang diunggah di web
+      const audioEl = document.getElementById("bgMusic");
+      if (audioEl && info.musik) {
+        const nextSrc = resolveMusicUrl(info.musik);
+        if (audioEl.getAttribute("data-applied-src") !== nextSrc) {
+          const wasPlaying = !audioEl.paused;
+          audioEl.src = nextSrc;
+          audioEl.setAttribute("data-applied-src", nextSrc);
+          audioEl.load();
+          if (isOpened || wasPlaying) {
+            safePlay();
+          }
+        }
+      }
+
+      // Cover & Parallax background
       if (info.coverFoto) {
+        const coverCandidates = getCandidateImageUrls(info.coverFoto);
+        const directCover = coverCandidates[0] || info.coverFoto;
         const coverEl = document.getElementById("cover");
-        if (coverEl) coverEl.style.backgroundImage = `url('${info.coverFoto}')`;
-        document.documentElement.style.setProperty("--parallax-bg", `url('${info.coverFoto}')`);
+        if (coverEl) coverEl.style.backgroundImage = `url('${directCover}')`;
+        document.documentElement.style.setProperty("--parallax-bg", `url('${directCover}')`);
       }
 
       if (info.bingkaiFoto) {
-        if (document.getElementById("bingkaiFoto")) document.getElementById("bingkaiFoto").src = info.bingkaiFoto;
-        if (document.getElementById("penutupFoto")) document.getElementById("penutupFoto").src = info.bingkaiFoto;
+        setImgWithFallback(document.getElementById("bingkaiFoto"), info.bingkaiFoto, "galeri3.webp");
+        setImgWithFallback(document.getElementById("penutupFoto"), info.bingkaiFoto, "galeri3.webp");
       }
 
-      // Mempelai Wanita
       if (info.wanita) {
         if (document.getElementById("namaWanita")) document.getElementById("namaWanita").textContent = info.wanita.namaLengkap || "";
         if (document.getElementById("ortuWanita")) document.getElementById("ortuWanita").innerHTML = (info.wanita.ortu || "").replace(/\n/g, "<br>");
         if (document.getElementById("alamatWanita")) document.getElementById("alamatWanita").innerHTML = (info.wanita.alamat || "").replace(/\n/g, "<br>");
-        if (info.wanita.foto && document.getElementById("fotoWanita")) document.getElementById("fotoWanita").src = info.wanita.foto;
+        if (info.wanita.foto) setImgWithFallback(document.getElementById("fotoWanita"), info.wanita.foto, "foto-wanita.webp");
       }
 
-      // Mempelai Pria
       if (info.pria) {
         if (document.getElementById("namaPria")) document.getElementById("namaPria").textContent = info.pria.namaLengkap || "";
         if (document.getElementById("ortuPria")) document.getElementById("ortuPria").innerHTML = (info.pria.ortu || "").replace(/\n/g, "<br>");
         if (document.getElementById("alamatPria")) document.getElementById("alamatPria").innerHTML = (info.pria.alamat || "").replace(/\n/g, "<br>");
-        if (info.pria.foto && document.getElementById("fotoPria")) document.getElementById("fotoPria").src = info.pria.foto;
+        if (info.pria.foto) setImgWithFallback(document.getElementById("fotoPria"), info.pria.foto, "foto-pria.webp");
       }
 
-      // Acara & Countdown
       if (info.acara) {
         if (document.getElementById("waktuAcara")) document.getElementById("waktuAcara").textContent = info.acara.jam || "";
         if (document.getElementById("alamatAcara")) document.getElementById("alamatAcara").innerHTML = (info.acara.lokasi || "").replace(/\n/g, "<br>");
@@ -1994,16 +2089,27 @@
         }
       }
 
-      // Rekening & WA Konfirmasi
       if (info.gift) {
         if (info.gift.waKonfirmasi) waKonfirmasiTarget = info.gift.waKonfirmasi;
         renderRekeningCards(info.gift.rekening || []);
       }
 
-      // Galeri
       if (Array.isArray(info.galeri) && info.galeri.length > 0) {
         renderGaleri(info.galeri);
       }
+    }
+
+    onValue(ref(db, "masterBank"), (snap) => {
+      masterBankMap = snap.val() || {};
+      if (latestInfoData?.gift?.rekening) {
+        renderRekeningCards(latestInfoData.gift.rekening);
+      }
+    });
+
+    onValue(ref(db, `undangan/${KODE_KLIEN}/info`), (snapshot) => {
+      const info = snapshot.val();
+      if (!info) return;
+      applyClientInfo(info);
     });
 
     function renderRekeningCards(rekeningList) {
@@ -2011,27 +2117,65 @@
       if (!container) return;
       container.innerHTML = "";
 
-      const logoMap = {
-        BCA: "bca.webp",
-        ShopeePay: "shopee.webp"
+      const defaultLocalLogos = {
+        bca: "bca.webp",
+        shopeepay: "shopee.webp"
       };
 
       rekeningList.forEach(item => {
         const bankName = item.bank || "BANK";
-        const logoImg = logoMap[bankName]
-          ? `<img src="${logoMap[bankName]}" alt="${bankName}" loading="lazy" decoding="async">`
-          : `<span class="bank-badge">${bankName}</span>`;
+        const resolvedLogo = resolveBankLogo(bankName, item.logo) || defaultLocalLogos[bankName.toLowerCase()] || "";
 
         const card = document.createElement("div");
         card.className = "atm-card";
         card.dataset.rek = item.nomor || "";
-        card.innerHTML = `
-          <div class="bank-logo">${logoImg}</div>
+
+        const logoWrap = document.createElement("div");
+        logoWrap.className = "bank-logo";
+
+        if (resolvedLogo) {
+          const logoImg = document.createElement("img");
+          logoImg.alt = bankName;
+          logoImg.loading = "lazy";
+          logoImg.decoding = "async";
+
+          const fallbackBadge = document.createElement("span");
+          fallbackBadge.className = "bank-badge";
+          fallbackBadge.textContent = bankName;
+          fallbackBadge.style.display = "none";
+
+          const candidates = getCandidateImageUrls(resolvedLogo);
+          let cIdx = 0;
+          function tryNextLogo() {
+            if (cIdx >= candidates.length) {
+              logoImg.style.display = "none";
+              fallbackBadge.style.display = "inline-block";
+              return;
+            }
+            const nextUrl = candidates[cIdx++];
+            logoImg.onload = () => {
+              logoImg.style.display = "inline-block";
+              fallbackBadge.style.display = "none";
+            };
+            logoImg.onerror = tryNextLogo;
+            logoImg.src = nextUrl;
+          }
+          tryNextLogo();
+
+          logoWrap.appendChild(logoImg);
+          logoWrap.appendChild(fallbackBadge);
+        } else {
+          logoWrap.innerHTML = `<span class="bank-badge">${escapeHtml(bankName)}</span>`;
+        }
+
+        card.appendChild(logoWrap);
+        card.insertAdjacentHTML("beforeend", `
           <div class="atm-chip"></div>
-          <div class="rek-number">${item.nomor || ""}</div>
-          <div class="rek-name">${item.atasNama || ""}</div>
+          <div class="rek-number">${escapeHtml(item.nomor || "")}</div>
+          <div class="rek-name">${escapeHtml(item.atasNama || "")}</div>
           <button type="button" class="copy-btn"><i class="fa-regular fa-copy"></i> <span>Salin</span></button>
-        `;
+        `);
+
         container.appendChild(card);
       });
     }
@@ -2041,22 +2185,39 @@
       const galeriGrid = document.getElementById("galeriGrid");
       if (!marqueeTrack || !galeriGrid) return;
 
-      // Duplikasi isi marquee agar animasi loop mulus
+      marqueeTrack.innerHTML = "";
+      galeriGrid.innerHTML = "";
+
       const doubledPhotos = [...photos, ...photos];
-      marqueeTrack.innerHTML = doubledPhotos.map((src, idx) => `
-        <img src="${src}" class="lightbox-trigger" alt="Galeri ${idx + 1}" loading="lazy" decoding="async">
-      `).join("");
+      doubledPhotos.forEach((src, idx) => {
+        const img = document.createElement("img");
+        img.className = "lightbox-trigger";
+        img.alt = `Galeri ${idx + 1}`;
+        img.loading = "lazy";
+        img.decoding = "async";
+        setImgWithFallback(img, src);
+        marqueeTrack.appendChild(img);
+      });
 
       const layoutPattern = ["large", "small", "small", "small", "small", "large", "small", "small"];
-      galeriGrid.innerHTML = photos.map((src, idx) => {
+      photos.forEach((src, idx) => {
         const sizeClass = layoutPattern[idx % layoutPattern.length];
         const animDir = idx % 2 === 0 ? "left" : "right";
-        return `
-          <div class="galeri-item ${sizeClass} animasi-scroll muncul" data-anim="${animDir}">
-            <img src="${src}" class="lightbox-trigger" alt="Grid ${idx + 1}" loading="lazy" decoding="async"/>
-          </div>
-        `;
-      }).join("");
+
+        const box = document.createElement("div");
+        box.className = `galeri-item ${sizeClass} animasi-scroll muncul`;
+        box.setAttribute("data-anim", animDir);
+
+        const img = document.createElement("img");
+        img.className = "lightbox-trigger";
+        img.alt = `Grid ${idx + 1}`;
+        img.loading = "lazy";
+        img.decoding = "async";
+        setImgWithFallback(img, src);
+
+        box.appendChild(img);
+        galeriGrid.appendChild(box);
+      });
 
       bindLightbox();
     }
@@ -2078,8 +2239,8 @@
       lightboxTriggers.forEach((img) => {
         img.onclick = () => {
           lightbox.style.display = 'flex';
-          lightboxImg.src = img.src;
-          const foundIdx = Array.from(listForNav).findIndex(el => el.src === img.src);
+          lightboxImg.src = img.currentSrc || img.src;
+          const foundIdx = Array.from(listForNav).findIndex(el => (el.currentSrc || el.src) === (img.currentSrc || img.src));
           currentImgIndex = foundIdx >= 0 ? foundIdx : 0;
         };
       });
@@ -2088,13 +2249,13 @@
       if (prevBtn) {
         prevBtn.onclick = () => {
           currentImgIndex = (currentImgIndex - 1 + listForNav.length) % listForNav.length;
-          lightboxImg.src = listForNav[currentImgIndex].src;
+          lightboxImg.src = listForNav[currentImgIndex].currentSrc || listForNav[currentImgIndex].src;
         };
       }
       if (nextBtn) {
         nextBtn.onclick = () => {
           currentImgIndex = (currentImgIndex + 1) % listForNav.length;
-          lightboxImg.src = listForNav[currentImgIndex].src;
+          lightboxImg.src = listForNav[currentImgIndex].currentSrc || listForNav[currentImgIndex].src;
         };
       }
       lightbox.onclick = (e) => {
@@ -2215,7 +2376,6 @@
         .replace(/'/g, "&#039;");
     }
 
-    // Listener real-time ucapan per kode klien
     onValue(ref(db, `undangan/${KODE_KLIEN}/ucapan`), (snapshot) => {
       const raw = snapshot.val();
       if (!raw) {
