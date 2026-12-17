@@ -372,7 +372,7 @@
     .field-group label { display: block; font-size: 11.5px; font-weight: 600; color: var(--forest); margin-bottom: 4px; }
     .field-group input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d6cbb9; font-family: inherit; font-size: 13px; background: var(--paper); }
 
-    /* 8. RSVP & UCAPAN (FONT JELAS & MUDAH DIBACA, TANPA SEARCH) */
+    /* 8. RSVP & UCAPAN */
     .rsvp-band {
       padding: 80px 20px;
       background: var(--card);
@@ -801,13 +801,17 @@
 <script>
   let dialogTimer = null;
   function showDialog(msg, sec = 4) {
-    document.getElementById('dialogMessage').textContent = msg;
-    document.getElementById('dialogModal').classList.add('open');
+    const modal = document.getElementById('dialogModal');
+    const textEl = document.getElementById('dialogMessage');
+    if (!modal || !textEl) return;
+    textEl.textContent = msg;
+    modal.classList.add('open');
     clearTimeout(dialogTimer);
     dialogTimer = setTimeout(closeDialog, sec * 1000);
   }
   function closeDialog() {
-    document.getElementById('dialogModal').classList.remove('open');
+    const modal = document.getElementById('dialogModal');
+    if (modal) modal.classList.remove('open');
   }
   function copyValue(val, label = "Data") {
     if (!val) return;
@@ -849,13 +853,15 @@
   let allUcapan = [];
   let activeFilter = "all";
   let currentPage = 1;
+  let isStarted = false;
   const itemsPerPage = 5;
 
-  const esc = s => String(s)
+  const esc = s => String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
   function parseEventDateMs(rawDate) {
     if (!rawDate) return NaN;
@@ -867,6 +873,14 @@
       return new Date(`${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}T${hh.padStart(2,"0")}:${mm.padStart(2,"0")}:${ss.padStart(2,"0")}+07:00`).getTime();
     }
     return new Date(str).getTime();
+  }
+
+  function resolveMusicSrc(rawMusic) {
+    const clean = String(rawMusic || "").trim();
+    if (!clean) return `${MUSIC_BASE_PATH}music.mp3`;
+    if (/^(https?:\/\/|\.\.?\/|\/)/i.test(clean)) return clean;
+    const fileName = /\.(mp3|wav|ogg|m4a)(\?.*)?$/i.test(clean) ? clean : `${clean}.mp3`;
+    return `${MUSIC_BASE_PATH}${fileName}`;
   }
 
   function extractDriveId(rawUrl) {
@@ -893,8 +907,14 @@
     if (!el) return;
     const list = candidateUrls(rawUrl);
     if (fallback && !list.includes(fallback)) list.push(fallback);
+    if (!list.length) return;
     let idx = 0;
-    const tryNext = () => { if (idx < list.length) { el.onerror = tryNext; el.src = list[idx++]; } };
+    const tryNext = () => {
+      if (idx < list.length) {
+        el.onerror = tryNext;
+        el.src = list[idx++];
+      }
+    };
     tryNext();
   }
 
@@ -903,7 +923,8 @@
     let idx = 0;
     const tryNext = () => {
       if (idx >= list.length) return;
-      const u = list[idx++], img = new Image();
+      const u = list[idx++];
+      const img = new Image();
       img.onload = () => applyFn(u);
       img.onerror = tryNext;
       img.src = u;
@@ -917,16 +938,19 @@
     wrap.innerHTML = "";
     const locals = { bca: "bca.webp", shopeepay: "shopee.webp" };
 
-    rekeningList.forEach(item => {
-      const bank = item.bank || "BANK";
+    (rekeningList || []).forEach(item => {
+      const bank = String(item.bank || "BANK").trim();
       const match = Object.keys(masterBankMap).find(k => k.toLowerCase() === bank.toLowerCase());
       const logo = (match ? masterBankMap[match] : "") || item.logo || locals[bank.toLowerCase()] || "";
+      const safeLogo = /^(https?:\/\/|\.\.?\/|\/|[a-zA-Z0-9._-]+\.(webp|png|jpg|jpeg|svg))(\?.*)?$/i.test(String(logo || "").trim())
+        ? String(logo).trim()
+        : "";
 
       const slab = document.createElement("div");
       slab.className = "bank-slab";
       slab.dataset.rek = item.nomor || "";
       slab.innerHTML = `
-        <div class="bank-brand">${logo ? `<img src="${logo}" alt="${esc(bank)}">` : `<span class="bank-pill">${esc(bank)}</span>`}</div>
+        <div class="bank-brand">${safeLogo ? `<img src="${esc(safeLogo)}" alt="${esc(bank)}">` : `<span class="bank-pill">${esc(bank)}</span>`}</div>
         <div class="sim-chip"></div>
         <div class="acct-num">${esc(item.nomor || "")}</div>
         <div class="acct-holder">${esc(item.atasNama || "")}</div>
@@ -967,6 +991,7 @@
     let cur = 0;
 
     function go(n) {
+      if (!items.length) return;
       cur = (n + items.length) % items.length;
       pic.src = items[cur].currentSrc || items[cur].src;
     }
@@ -1016,7 +1041,7 @@
     if (currentPage > pages) currentPage = 1;
 
     filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).forEach(r => {
-      const timeTxt = r.waktu
+      const timeTxt = r.waktu && !isNaN(new Date(r.waktu).getTime())
         ? new Date(r.waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + ' WIB'
         : '';
       const isHadir = r.kehadiran === "Hadir";
@@ -1048,14 +1073,16 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     if (namaURL) {
-      const guest = decodeURIComponent(namaURL).replace(/\+/g, " ");
+      const guest = decodeURIComponent(namaURL).replace(/\+/g, " ").trim();
       const nt = document.getElementById("namaTamu");
-      nt.textContent = guest; nt.classList.remove("hidden");
-      document.getElementById("nama").value = guest;
+      if (guest && nt) {
+        nt.textContent = guest; nt.classList.remove("hidden");
+        document.getElementById("nama").value = guest;
 
-      document.getElementById("qrCard").style.display = "block";
-      document.getElementById("qrGuestName").textContent = guest;
-      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(KODE_KLIEN + "|" + guest)}`;
+        document.getElementById("qrCard").style.display = "block";
+        document.getElementById("qrGuestName").textContent = guest;
+        document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(KODE_KLIEN + "|" + guest)}`;
+      }
     } else {
       document.getElementById("namaTamu").classList.add("hidden");
     }
@@ -1084,12 +1111,17 @@
         : '<i class="fa-solid fa-volume-xmark"></i>';
     }
 
+    function playMusicSafe() {
+      const p = bgMusic.play();
+      if (p !== undefined) p.then(syncAudioIcon).catch(syncAudioIcon);
+      else syncAudioIcon();
+    }
+
     musicDock.onclick = () => {
-      if (bgMusic.paused) bgMusic.play().then(syncAudioIcon).catch(() => {});
+      if (bgMusic.paused) playMusicSafe();
       else { bgMusic.pause(); syncAudioIcon(); }
     };
 
-    let isStarted = false;
     openBtn.onclick = () => {
       isStarted = true;
       document.body.classList.remove("lock-scroll");
@@ -1097,7 +1129,7 @@
       musicDock.classList.add("show");
       dock.classList.add("show");
 
-      bgMusic.play().then(syncAudioIcon).catch(() => {});
+      playMusicSafe();
       if (bgVideo) { bgVideo.muted = true; bgVideo.currentTime = 0; bgVideo.play().catch(() => {}); }
       setTimeout(() => document.getElementById("cover").style.display = "none", 1150);
     };
@@ -1111,8 +1143,17 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!isStarted) return;
-      if (document.visibilityState === "visible") bgMusic.play().then(syncAudioIcon).catch(() => {});
+      if (document.visibilityState === "visible") playMusicSafe();
       else { bgMusic.pause(); syncAudioIcon(); }
+    });
+
+    document.querySelectorAll('#bottomDock a[href^="#"]').forEach(link => {
+      link.addEventListener("click", e => {
+        const target = document.querySelector(link.getAttribute("href"));
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
     });
 
     document.getElementById("copyLocBtn").onclick = () => {
@@ -1137,8 +1178,8 @@
     document.getElementById("giftConfirmForm").addEventListener("submit", e => {
       e.preventDefault();
       const phone = (waKonfirmasiTarget || "6285735600424").replace(/[^0-9]/g, "");
-      const msg = `*Konfirmasi Gift Wedding*\n\nNama : ${tfNama.value}\nNominal : Rp ${tfNominal.value}\nPesan : ${tfUcapan.value}\n\nHappy Wedding!`;
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+      const msg = `*Konfirmasi Gift Wedding*\n\nNama : ${tfNama.value.trim()}\nNominal : Rp ${tfNominal.value.trim()}\nPesan : ${tfUcapan.value.trim()}\n\nHappy Wedding!`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       e.target.reset();
     });
 
@@ -1158,7 +1199,7 @@
           createdAt: Date.now()
         });
         e.target.reset();
-        if (namaURL) document.getElementById("nama").value = decodeURIComponent(namaURL).replace(/\+/g, " ");
+        if (namaURL) document.getElementById("nama").value = decodeURIComponent(namaURL).replace(/\+/g, " ").trim();
         showDialog("Terima kasih atas RSVP & doa restu Anda! 🙏", 4);
       } catch {
         showDialog("Gagal mengirim ucapan. Silakan coba lagi.", 4);
@@ -1181,6 +1222,7 @@
         return;
       }
 
+      head.textContent = "SAVE THE DATE";
       cal.style.display = "inline-flex";
       document.getElementById("days").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
       document.getElementById("hours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
@@ -1227,21 +1269,21 @@
 
       if (info.wanita) {
         document.getElementById("namaWanita").textContent = info.wanita.namaLengkap || "";
-        document.getElementById("ortuWanita").innerHTML = (info.wanita.ortu || "").replace(/\n/g, "<br>");
-        document.getElementById("alamatWanita").innerHTML = (info.wanita.alamat || "").replace(/\n/g, "<br>");
+        document.getElementById("ortuWanita").innerHTML = esc(info.wanita.ortu || "").replace(/\r?\n/g, "<br>");
+        document.getElementById("alamatWanita").innerHTML = esc(info.wanita.alamat || "").replace(/\r?\n/g, "<br>");
         if (info.wanita.foto) bindImg(document.getElementById("fotoWanita"), info.wanita.foto, "foto-wanita.webp");
       }
 
       if (info.pria) {
         document.getElementById("namaPria").textContent = info.pria.namaLengkap || "";
-        document.getElementById("ortuPria").innerHTML = (info.pria.ortu || "").replace(/\n/g, "<br>");
-        document.getElementById("alamatPria").innerHTML = (info.pria.alamat || "").replace(/\n/g, "<br>");
+        document.getElementById("ortuPria").innerHTML = esc(info.pria.ortu || "").replace(/\r?\n/g, "<br>");
+        document.getElementById("alamatPria").innerHTML = esc(info.pria.alamat || "").replace(/\r?\n/g, "<br>");
         if (info.pria.foto) bindImg(document.getElementById("fotoPria"), info.pria.foto, "foto-pria.webp");
       }
 
       if (info.acara) {
         document.getElementById("waktuAcara").textContent = info.acara.jam || "";
-        document.getElementById("alamatAcara").innerHTML = (info.acara.lokasi || "").replace(/\n/g, "<br>");
+        document.getElementById("alamatAcara").innerHTML = esc(info.acara.lokasi || "").replace(/\r?\n/g, "<br>");
         if (info.acara.mapsUrl) document.getElementById("mapsLink").href = info.acara.mapsUrl;
 
         const lv = document.getElementById("liveLink");
@@ -1268,9 +1310,11 @@
       if (Array.isArray(info.galeri) && info.galeri.length) renderGallery(info.galeri);
 
       if (info.musik) {
-        const src = /^https?:|^\.\.?\//.test(info.musik) ? info.musik : `${MUSIC_BASE_PATH}${info.musik}`;
+        const src = resolveMusicSrc(info.musik);
         if (bgMusic.getAttribute("data-src") !== src) {
+          const wasPlaying = !bgMusic.paused;
           bgMusic.src = src; bgMusic.setAttribute("data-src", src); bgMusic.load();
+          if (isStarted || wasPlaying) playMusicSafe();
         }
       }
     });
