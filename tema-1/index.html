@@ -1727,7 +1727,8 @@
   const KODE_KLIEN = (urlParams.get("id") || "nadila-erik").trim().toLowerCase();
   const namaURL = urlParams.get("to");
 
-  let targetCountdownMs = new Date(2026, 10, 3, 9, 0, 0).getTime();
+  // Default null agar tidak memicu "ACARA TELAH SELESAI" sebelum data Firebase termuat
+  let targetCountdownMs = null;
   let waKonfirmasiTarget = "6285735600424";
   let masterBankMap = {};
   let latestInfoData = null;
@@ -1736,8 +1737,27 @@
   const itemsPerPage = 5;
 
   // =========================================================================
-  // 1. UTILITAS GAMBAR GOOGLE DRIVE + FALLBACK & MUSIK
+  // 1. UTILITAS GAMBAR GOOGLE DRIVE + FALLBACK, PARSE TANGGAL WIB & MUSIK
   // =========================================================================
+  function parseEventDateMs(rawDate) {
+    if (!rawDate) return NaN;
+    if (typeof rawDate === "number") return rawDate;
+    const str = String(rawDate).trim();
+    if (!str) return NaN;
+
+    // Jika format YYYY-MM-DD atau YYYY-MM-DDTHH:mm(:ss) tanpa zona waktu, paksa WIB (+07:00)
+    const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+    if (isoMatch) {
+      const [, y, m, d, hh = "09", mm = "00", ss = "00"] = isoMatch;
+      const isoWib = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}T${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}+07:00`;
+      const ms = new Date(isoWib).getTime();
+      if (!isNaN(ms)) return ms;
+    }
+
+    const parsed = new Date(str).getTime();
+    return isNaN(parsed) ? NaN : parsed;
+  }
+
   function extractDriveId(rawUrl) {
     const val = String(rawUrl || "").trim();
     if (!val) return "";
@@ -1803,6 +1823,21 @@
       imgEl.src = url;
     }
     attempt();
+  }
+
+  function setBgWithFallback(rawUrl, applyFn) {
+    const candidates = getCandidateImageUrls(rawUrl);
+    if (candidates.length === 0) return;
+    let idx = 0;
+    function tryLoad() {
+      if (idx >= candidates.length) return;
+      const url = candidates[idx++];
+      const testImg = new Image();
+      testImg.onload = () => applyFn(url);
+      testImg.onerror = tryLoad;
+      testImg.src = url;
+    }
+    tryLoad();
   }
 
   function resolveMusicUrl(rawMusic) {
@@ -1941,16 +1976,21 @@
     });
 
     function countdown() {
-      const target = targetCountdownMs;
-      const endEvent = target + (15 * 60 * 60 * 1000);
-      const now = Date.now();
-      const diff = target - now;
-
       const el = id => document.getElementById(id);
       const countdownDiv = document.getElementById("countdown");
       const titleDiv = document.querySelector(".savethedate-title");
       const quoteDiv = document.querySelector(".savethedate-quote");
       const btnCalendar = document.querySelector(".btn-calendar");
+
+      // Jangan ubah menjadi "Acara Telah Selesai" jika tanggal klien dari Firebase belum termuat
+      if (targetCountdownMs === null || isNaN(targetCountdownMs)) {
+        return;
+      }
+
+      const target = targetCountdownMs;
+      const endEvent = target + (15 * 60 * 60 * 1000);
+      const now = Date.now();
+      const diff = target - now;
 
       if (now >= endEvent) {
         if (countdownDiv) countdownDiv.style.display = "flex";
@@ -1962,6 +2002,7 @@
           titleDiv.style.fontFamily = "'Times New Roman', serif";
           titleDiv.style.fontSize = "36px";
           titleDiv.style.color = "#ffffff";
+          titleDiv.style.lineHeight = "1.2";
           titleDiv.style.letterSpacing = "4px";
           titleDiv.style.textShadow = "2px 2px 5px rgba(0,0,0,0.5)";
           titleDiv.style.textTransform = "uppercase";
@@ -1991,9 +2032,21 @@
         return;
       }
 
+      // PENTING: Selalu reset judul ke SAVE THE DATE ketika diff > 0 (acara belum dimulai)
       if (countdownDiv) countdownDiv.style.display = "flex";
       if (quoteDiv) quoteDiv.style.display = "block";
       if (btnCalendar) btnCalendar.style.display = "inline-flex";
+
+      if (titleDiv) {
+        titleDiv.innerHTML = "SAVE THE DATE";
+        titleDiv.style.fontFamily = "'Times New Roman', serif";
+        titleDiv.style.fontSize = "36px";
+        titleDiv.style.color = "#ffffff";
+        titleDiv.style.lineHeight = "1.2";
+        titleDiv.style.letterSpacing = "4px";
+        titleDiv.style.textShadow = "2px 2px 5px rgba(0,0,0,0.5)";
+        titleDiv.style.textTransform = "uppercase";
+      }
 
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -2040,13 +2093,13 @@
         }
       }
 
-      // Cover & Parallax background
+      // Cover & Parallax background dengan fallback aman
       if (info.coverFoto) {
-        const coverCandidates = getCandidateImageUrls(info.coverFoto);
-        const directCover = coverCandidates[0] || info.coverFoto;
-        const coverEl = document.getElementById("cover");
-        if (coverEl) coverEl.style.backgroundImage = `url('${directCover}')`;
-        document.documentElement.style.setProperty("--parallax-bg", `url('${directCover}')`);
+        setBgWithFallback(info.coverFoto, (validUrl) => {
+          const coverEl = document.getElementById("cover");
+          if (coverEl) coverEl.style.backgroundImage = `url('${validUrl}')`;
+          document.documentElement.style.setProperty("--parallax-bg", `url('${validUrl}')`);
+        });
       }
 
       if (info.bingkaiFoto) {
@@ -2074,7 +2127,7 @@
         if (info.acara.mapsUrl && document.getElementById("mapsLink")) document.getElementById("mapsLink").href = info.acara.mapsUrl;
 
         if (info.acara.tanggalCountdown) {
-          const parsed = new Date(info.acara.tanggalCountdown).getTime();
+          const parsed = parseEventDateMs(info.acara.tanggalCountdown);
           if (!isNaN(parsed)) {
             targetCountdownMs = parsed;
             countdown();
