@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Membuka Undangan...</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: #fff7f7;
+      color: #580b0b;
+      text-align: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid #e5d4d4;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    small { display: block; margin-top: 10px; color: #666; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p id="statusMsg">Menyiapkan undangan...</p>
+    <small id="detailMsg"></small>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcxaNQihwf5SXmikebnSFFS3q1-wEXBUg",
+      authDomain: "undangan-digital-f4945.firebaseapp.com",
+      databaseURL: "https://undangan-digital-f4945-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "undangan-digital-f4945",
+      storageBucket: "undangan-digital-f4945.firebasestorage.app",
+      messagingSenderId: "327006276260",
+      appId: "1:327006276260:web:338be44b66c2497546b431"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const kodeId = (params.get("id") || "").trim().toLowerCase();
+    const toParam = params.get("to");
+
+    const statusEl = document.getElementById("statusMsg");
+    const detailEl = document.getElementById("detailMsg");
+
+    function goToTheme(temaValue) {
+      const cleanTema = String(temaValue || "tema-1").trim().toLowerCase();
+      // Sesuaikan path relatif jika tema-2 berada di folder lain
+      const targetPath = cleanTema === "tema-2" ? "./tema-2/index.html" : "./index.html";
+      const nextUrl = new URL(targetPath, window.location.href);
+
+      if (kodeId) nextUrl.searchParams.set("id", kodeId);
+      if (toParam) nextUrl.searchParams.set("to", toParam);
+
+      window.location.replace(nextUrl.toString());
+    }
+
+    async function initRoute() {
+      if (!kodeId) {
+        goToTheme("tema-1");
+        return;
+      }
+
+      try {
+        const snap = await get(ref(db, `undangan/${kodeId}/info`));
+        if (snap.exists()) {
+          const info = snap.val() || {};
+          goToTheme(info.tema || "tema-1");
+        } else {
+          statusEl.textContent = "Data undangan tidak ditemukan.";
+          detailEl.textContent = `Kode ID: ${kodeId}`;
+        }
+      } catch (err) {
+        statusEl.textContent = "Gagal memuat data undangan.";
+        detailEl.textContent = err?.message || "Periksa koneksi atau aturan Firebase.";
+      }
+    }
+
+    initRoute();
+  </script>
+</body>
+</html>
