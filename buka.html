@@ -61,8 +61,12 @@
 
     function goToTheme(temaValue) {
       const cleanTema = String(temaValue || "tema-1").trim().toLowerCase();
-      // Sesuaikan path relatif jika tema-2 berada di folder lain
-      const targetPath = cleanTema === "tema-2" ? "./tema-2/index.html" : "./index.html";
+
+      let targetPath = "./tema-1/index.html";
+      if (cleanTema === "tema-2" || cleanTema === "tema2") {
+        targetPath = "./tema-2/index.html";
+      }
+
       const nextUrl = new URL(targetPath, window.location.href);
 
       if (kodeId) nextUrl.searchParams.set("id", kodeId);
