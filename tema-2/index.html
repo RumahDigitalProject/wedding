@@ -309,7 +309,7 @@
       text-align: center; position: relative; overflow: hidden;
     }
     .band-title { font-family: 'Great Vibes', cursive; font-size: 46px; color: var(--forest); margin-bottom: 6px; position: relative; z-index: 2; }
-    .band-sub { font-size: 13px; color: var(--muted); max-width: 460px; margin: 0 auto 30px; line-height: 1.65; position: relative; z-index: 2; }
+    .band-sub { font-size: 13.5px; color: var(--muted); max-width: 460px; margin: 0 auto 30px; line-height: 1.65; position: relative; z-index: 2; }
     .wayang-orn { position: absolute; z-index: 1; width: 170px; opacity: 0.18; pointer-events: none; }
     .wayang-l { top: 6%; left: -45px; transform: rotate(15deg); }
     .wayang-r { bottom: 8%; right: -45px; transform: scaleX(-1) rotate(15deg); }
@@ -372,11 +372,12 @@
     .field-group label { display: block; font-size: 11.5px; font-weight: 600; color: var(--forest); margin-bottom: 4px; }
     .field-group input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d6cbb9; font-family: inherit; font-size: 13px; background: var(--paper); }
 
-    /* 8. RSVP & UCAPAN */
+    /* 8. RSVP & UCAPAN (FONT JELAS & MUDAH DIBACA, TANPA SEARCH) */
     .rsvp-band {
       padding: 80px 20px;
       background: var(--card);
       border-top: 1px solid var(--line);
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .rsvp-shell { max-width: 600px; margin: 0 auto; }
     .metrics-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 24px; }
@@ -384,49 +385,77 @@
       background: var(--paper); border: 1px solid var(--line);
       border-radius: 14px; padding: 12px 8px; text-align: center;
     }
-    .metric-box strong { display: block; font-family: 'Cinzel', serif; font-size: 22px; color: var(--forest); }
-    .metric-box span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .metric-box strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 700; color: var(--forest); }
+    .metric-box span { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; color: var(--muted); font-weight: 600; }
 
     .rsvp-form input[type="text"], .rsvp-form textarea {
-      width: 100%; padding: 12px 14px; margin-bottom: 12px;
-      border: 1px solid #d6cbb9; border-radius: 12px;
-      font-family: inherit; font-size: 14px; background: var(--paper);
+      width: 100%; padding: 13px 15px; margin-bottom: 12px;
+      border: 1.5px solid #d4c8b6; border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; line-height: 1.5;
+      color: #1f1c1a; background: var(--paper);
     }
-    .rsvp-form textarea { min-height: 78px; resize: vertical; }
-    .choice-row { display: flex; justify-content: center; gap: 24px; margin: 8px 0 18px; }
-    .choice-item { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--forest); cursor: pointer; }
+    .rsvp-form input[type="text"]:focus, .rsvp-form textarea:focus {
+      outline: none; border-color: var(--forest); background: #fff;
+    }
+    .rsvp-form textarea { min-height: 84px; resize: vertical; }
+    .choice-row { display: flex; justify-content: center; gap: 26px; margin: 10px 0 20px; }
+    .choice-item {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600;
+      color: var(--forest); cursor: pointer;
+    }
     .choice-item input { display: none; }
-    .choice-dot { width: 19px; height: 19px; border-radius: 50%; border: 2px solid #b8ad9c; position: relative; background: #fff; }
+    .choice-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #a89c8a; position: relative; background: #fff; }
     .choice-item input:checked + .choice-dot { border-color: var(--forest); }
-    .choice-item input:checked + .choice-dot::after { content: ''; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--forest); }
+    .choice-item input:checked + .choice-dot::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--forest); }
 
-    .wish-controls { display: flex; flex-direction: column; gap: 10px; margin: 26px 0 14px; }
-    .wish-search { position: relative; }
-    .wish-search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 13px; }
-    .wish-search input { width: 100%; padding: 10px 12px 10px 36px; border-radius: 10px; border: 1px solid #d6cbb9; font-family: inherit; font-size: 13px; background: var(--paper); }
-    .wish-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wish-filters { display: flex; gap: 8px; margin: 26px 0 14px; flex-wrap: wrap; }
     .chip-filter {
-      padding: 6px 14px; border-radius: 999px; border: 1px solid #d6cbb9;
-      background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
+      padding: 7px 16px; border-radius: 999px; border: 1.5px solid #cfc3b0;
+      background: var(--paper); color: #2a2522;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s ease;
     }
-    .chip-filter.active { background: var(--forest); color: var(--brass-bright); border-color: var(--forest); }
+    .chip-filter.active { background: var(--forest); color: #fff; border-color: var(--forest); }
 
     .wish-card {
-      background: var(--paper); border: 1px solid var(--line);
-      border-left: 4px solid var(--brass); border-radius: 14px;
-      padding: 15px 16px; margin-bottom: 10px; text-align: left;
+      background: var(--paper);
+      border: 1px solid #e2d7c5;
+      border-left: 4px solid var(--forest);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: left;
     }
-    .wish-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .wish-top strong { color: var(--forest); font-size: 14px; }
-    .status-tag { font-size: 10.5px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
-    .status-tag.hadir { background: #dff2e8; color: #1a5c3a; }
-    .status-tag.absen { background: #f8e3e0; color: #9e2a22; }
-    .wish-card p { font-size: 13.5px; color: var(--ink); line-height: 1.55; margin: 7px 0 5px; }
-    .wish-card small { font-size: 11px; color: var(--muted); }
+    .wish-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .wish-top strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1c1917; font-size: 14.5px; font-weight: 700;
+    }
+    .status-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 700;
+    }
+    .status-tag.hadir { background: #dff2e8; color: #165636; }
+    .status-tag.absen { background: #f8e3e0; color: #9c251d; }
+    .wish-card p {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; color: #2e2926; line-height: 1.65; margin: 8px 0 6px;
+      word-wrap: break-word;
+    }
+    .wish-card small {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11.5px; color: #6e655e; display: block;
+    }
 
-    .pager { display: flex; justify-content: center; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
-    .pager-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #d6cbb9; background: #fff; font-weight: 600; cursor: pointer; }
-    .pager-btn.active { background: var(--forest); color: var(--brass-bright); border-color: var(--forest); }
+    .pager { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+    .pager-btn {
+      padding: 7px 13px; border-radius: 8px; border: 1px solid #cfc3b0;
+      background: #fff; color: #2a2522;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 600;
+      cursor: pointer;
+    }
+    .pager-btn.active { background: var(--forest); color: #fff; border-color: var(--forest); }
 
     /* 9. QR PASS + PENUTUP + FOOTER */
     .closing-band {
@@ -706,16 +735,10 @@
     </form>
 
     <div id="ucapanList" style="display:none;">
-      <div class="wish-controls">
-        <div class="wish-search">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="searchUcapan" placeholder="Cari nama tamu atau kata dalam ucapan...">
-        </div>
-        <div class="wish-filters">
-          <button type="button" class="chip-filter active" data-filter="all">Semua</button>
-          <button type="button" class="chip-filter" data-filter="Hadir">Hadir</button>
-          <button type="button" class="chip-filter" data-filter="Tidak Hadir">Tidak Hadir</button>
-        </div>
+      <div class="wish-filters">
+        <button type="button" class="chip-filter active" data-filter="all">Semua</button>
+        <button type="button" class="chip-filter" data-filter="Hadir">Hadir</button>
+        <button type="button" class="chip-filter" data-filter="Tidak Hadir">Tidak Hadir</button>
       </div>
       <div id="list"></div>
       <div id="pagination" class="pager"></div>
@@ -723,7 +746,7 @@
   </div>
 </section>
 
-<!-- 9. GUEST PASS QR + PENUTUP + FOOTER -->
+<!-- 9. QR PASS + PENUTUP + FOOTER -->
 <div class="closing-band">
   <div id="qrCard" class="pass-card reveal-item" style="display:none;">
     <span style="font-family:'Cinzel',serif;font-size:10.5px;letter-spacing:2.5px;font-weight:700;color:var(--forest);">GUEST PASS</span>
@@ -825,7 +848,6 @@
   let latestInfoData = null;
   let allUcapan = [];
   let activeFilter = "all";
-  let searchQuery = "";
   let currentPage = 1;
   const itemsPerPage = 5;
 
@@ -977,18 +999,15 @@
     document.getElementById("statHadir").textContent = hadir;
     document.getElementById("statTidak").textContent = absen;
 
-    const filtered = allUcapan.filter(u => {
-      const okFilter = activeFilter === "all" || u.kehadiran === activeFilter;
-      const q = searchQuery.toLowerCase();
-      const okSearch = !q || String(u.nama || "").toLowerCase().includes(q) || String(u.ucapan || "").toLowerCase().includes(q);
-      return okFilter && okSearch;
-    });
+    const filtered = activeFilter === "all"
+      ? allUcapan
+      : allUcapan.filter(u => u.kehadiran === activeFilter);
 
     wrap.style.display = allUcapan.length ? "block" : "none";
     listEl.innerHTML = "";
 
     if (filtered.length === 0) {
-      listEl.innerHTML = `<p style="text-align:center;font-size:13px;color:var(--muted);padding:14px 0;">Tidak ada ucapan yang sesuai.</p>`;
+      listEl.innerHTML = `<p style="text-align:center;font-size:13.5px;color:var(--muted);padding:16px 0;">Belum ada ucapan untuk kategori ini.</p>`;
       pager.innerHTML = "";
       return;
     }
@@ -1113,12 +1132,6 @@
         currentPage = 1;
         renderWishes();
       }
-    });
-
-    document.getElementById("searchUcapan").addEventListener("input", e => {
-      searchQuery = e.target.value.trim();
-      currentPage = 1;
-      renderWishes();
     });
 
     document.getElementById("giftConfirmForm").addEventListener("submit", e => {
