@@ -543,7 +543,7 @@
         </div>
 
         <div class="card">
-          <div class="card-title"><i class="fa-brands fa-google-drive"></i> 5. Link Foto (Preview Real-Time)</div>
+          <div class="card-title"><i class="fa-brands fa-google-drive"></i> 5. Link Foto &amp; Background (Preview Real-Time)</div>
           <small style="margin-bottom:12px; display:block;">
             Tempel link Google Drive atau URL gambar (pastikan akses file dibuka ke <b>Anyone with the link</b>). Preview akan muncul otomatis saat link ditempel atau diubah.
           </small>
@@ -600,6 +600,47 @@
             <label>Link Foto Galeri (Pisahkan dengan koma atau baris baru)</label>
             <textarea id="driveGaleri" rows="3" placeholder="https://drive.google.com/file/d/ID1/view, https://drive.google.com/file/d/ID2/view" oninput="livePreviewGallery()"></textarea>
             <div id="galeriDrivePreview" class="galeri-preview-grid"></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid #f0f0f0; margin:16px 0;">
+
+          <div class="form-group">
+            <label>Background 1 — Terang (Krem / Ivory)</label>
+            <input type="text" id="driveBgTerang" placeholder="https://drive.google.com/file/d/.../view" oninput="livePreviewLink('driveBgTerang', 'thumbBgTerang', 'statusBgTerang', 'urlBgTerangText')">
+            <small>Otomatis dipasang ke: <b>Mempelai</b>, <b>Countdown</b>, <b>Wedding Gift</b>, dan <b>RSVP &amp; Ucapan</b>.</small>
+            <div class="link-preview-box">
+              <img id="thumbBgTerang" class="link-preview-thumb" alt="Preview BG Terang">
+              <div class="link-preview-meta">
+                <div id="statusBgTerang" class="link-preview-status status-idle">Belum ada link</div>
+                <div id="urlBgTerangText" class="link-preview-url">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Background 2 — Gelap (Hijau Forest)</label>
+            <input type="text" id="driveBgGelap" placeholder="https://drive.google.com/file/d/.../view" oninput="livePreviewLink('driveBgGelap', 'thumbBgGelap', 'statusBgGelap', 'urlBgGelapText')">
+            <small>Otomatis dipasang ke: <b>Detail Acara (Akad &amp; Resepsi)</b> dan <b>Penutup / Footer</b>.</small>
+            <div class="link-preview-box">
+              <img id="thumbBgGelap" class="link-preview-thumb" alt="Preview BG Gelap">
+              <div class="link-preview-meta">
+                <div id="statusBgGelap" class="link-preview-status status-idle">Belum ada link</div>
+                <div id="urlBgGelapText" class="link-preview-url">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Background Galeri (Opsional)</label>
+            <input type="text" id="driveBgGaleri" placeholder="https://drive.google.com/file/d/.../view" oninput="livePreviewLink('driveBgGaleri', 'thumbBgGaleri', 'statusBgGaleri', 'urlBgGaleriText')">
+            <small>Kosongkan bila ingin tetap memakai motif bawaan <code>dasar.webp</code> pada bagian Galeri.</small>
+            <div class="link-preview-box">
+              <img id="thumbBgGaleri" class="link-preview-thumb" alt="Preview BG Galeri">
+              <div class="link-preview-meta">
+                <div id="statusBgGaleri" class="link-preview-status status-idle">Belum ada link</div>
+                <div id="urlBgGaleriText" class="link-preview-url">-</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1091,6 +1132,9 @@
       const wanitaUrl = window.toDirectImageUrl(document.getElementById("driveWanita").value);
       const priaUrl = window.toDirectImageUrl(document.getElementById("drivePria").value);
       const galeriUrls = parseDriveGalleryInput(document.getElementById("driveGaleri").value);
+      const bgTerangUrl = window.toDirectImageUrl(document.getElementById("driveBgTerang").value);
+      const bgGelapUrl = window.toDirectImageUrl(document.getElementById("driveBgGelap").value);
+      const bgGaleriUrl = window.toDirectImageUrl(document.getElementById("driveBgGaleri").value);
 
       const infoData = {
         tema: document.getElementById("temaUndangan").value,
@@ -1098,6 +1142,13 @@
         namaPanggilan: document.getElementById("namaPanggilan").value.trim(),
         coverFoto: coverUrl,
         bingkaiFoto: bingkaiUrl,
+        coupleBg: bgTerangUrl,
+        countdownBg: bgTerangUrl,
+        giftBg: bgTerangUrl,
+        rsvpBg: bgTerangUrl,
+        eventBg: bgGelapUrl,
+        closingBg: bgGelapUrl,
+        galleryBg: bgGaleriUrl,
         wanita: {
           namaLengkap: document.getElementById("namaWanita").value.trim(),
           ortu: document.getElementById("ortuWanita").value.trim(),
@@ -1230,12 +1281,18 @@
         document.getElementById("driveWanita").value = info.wanita?.foto || "";
         document.getElementById("drivePria").value = info.pria?.foto || "";
         document.getElementById("driveGaleri").value = Array.isArray(info.galeri) ? info.galeri.join(", ") : "";
+        document.getElementById("driveBgTerang").value = info.coupleBg || info.countdownBg || info.giftBg || info.rsvpBg || "";
+        document.getElementById("driveBgGelap").value = info.eventBg || info.closingBg || "";
+        document.getElementById("driveBgGaleri").value = info.galleryBg || "";
 
         window.livePreviewLink("driveCover", "thumbCover", "statusCover", "urlCoverText");
         window.livePreviewLink("driveBingkai", "thumbBingkai", "statusBingkai", "urlBingkaiText");
         window.livePreviewLink("driveWanita", "thumbWanita", "statusWanita", "urlWanitaText");
         window.livePreviewLink("drivePria", "thumbPria", "statusPria", "urlPriaText");
         window.livePreviewGallery();
+        window.livePreviewLink("driveBgTerang", "thumbBgTerang", "statusBgTerang", "urlBgTerangText");
+        window.livePreviewLink("driveBgGelap", "thumbBgGelap", "statusBgGelap", "urlBgGelapText");
+        window.livePreviewLink("driveBgGaleri", "thumbBgGaleri", "statusBgGaleri", "urlBgGaleriText");
 
         document.getElementById("namaWanita").value = info.wanita?.namaLengkap || "";
         document.getElementById("ortuWanita").value = info.wanita?.ortu || "";
@@ -1429,6 +1486,9 @@
       window.livePreviewLink("driveWanita", "thumbWanita", "statusWanita", "urlWanitaText");
       window.livePreviewLink("drivePria", "thumbPria", "statusPria", "urlPriaText");
       document.getElementById("galeriDrivePreview").innerHTML = "";
+      window.livePreviewLink("driveBgTerang", "thumbBgTerang", "statusBgTerang", "urlBgTerangText");
+      window.livePreviewLink("driveBgGelap", "thumbBgGelap", "statusBgGelap", "urlBgGelapText");
+      window.livePreviewLink("driveBgGaleri", "thumbBgGaleri", "statusBgGaleri", "urlBgGaleriText");
 
       document.getElementById("rekeningContainer").innerHTML = "";
       window.tambahRekening();
