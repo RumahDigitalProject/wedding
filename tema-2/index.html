@@ -34,6 +34,7 @@
       --hero-bg: url('galeri8.webp');
       --gallery-bg: url('dasar.webp');
       --stage-photo: url('dasar.png');
+      --couple-bg: url('couple-bg.png');
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -159,7 +160,7 @@
     }
     .btn-open-invite:hover { background: var(--forest-soft); transform: translateY(-1px); }
 
-    /* 2. STAGE FOTO dasar.png + ARCH FRAME + KELAMBU KAIN BEROMBAK */
+    /* 2. STAGE FOTO dasar.png + ARCH FRAME + KELAMBU KAIN PEKAT BEROMBAK */
     .video-stage {
       position: relative; height: 100vh; width: 100%;
       overflow: hidden; background: #c7d1bd center/cover no-repeat;
@@ -191,7 +192,7 @@
       pointer-events: none;
     }
 
-    /* Sorotan kilau emas halus di panggung pembuka */
+    /* Sorotan kilau emas halus setelah kelambu terbuka penuh */
     .stage-shimmer {
       position: absolute;
       inset: -50%;
@@ -267,7 +268,7 @@
     .arch-names { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 700; color: var(--forest); line-height: 1.15; margin-bottom: 8px; }
     .arch-date { font-size: 11px; letter-spacing: 2px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
 
-    /* Canvas Kelambu Kain Berombak (aktif setelah klik Buka Undangan) */
+    /* Canvas Kelambu Kain Pekat Berombak (aktif setelah klik Buka Undangan) */
     #curtainCanvas {
       position: absolute; inset: 0;
       width: 100%; height: 100%;
@@ -278,39 +279,19 @@
     .botanical-divider { display: flex; justify-content: center; margin: 26px auto; }
     .botanical-divider svg { width: 150px; height: 28px; color: var(--brass); }
 
-    /* 3. MEMPELAI EDITORIAL + PARALAKS HALUS AMAN */
+    /* 3. MEMPELAI EDITORIAL — LATAR UTUH TANPA PARALAKS / TANPA ZOOM */
     .couple-section {
       padding: 80px 20px;
-      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-alt) 100%);
+      background-color: #f6f0e4;
+      background-image: var(--couple-bg);
+      background-size: 100% auto;
+      background-position: top center;
+      background-repeat: no-repeat;
       text-align: center;
       position: relative;
       overflow: hidden;
-      isolation: isolate;
-      --couple-parallax-y: 0px;
     }
-    .couple-section .parallax-layer {
-      position: absolute;
-      inset: -14% 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image: var(--hero-bg);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      opacity: 0.16;
-      transform: translate3d(0, var(--couple-parallax-y), 0) scale(1.12);
-      transform-origin: center center;
-      will-change: transform;
-      backface-visibility: hidden;
-    }
-    .couple-section .parallax-layer.has-custom-bg { opacity: 1; }
-    .couple-section .parallax-layer.has-custom-bg::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(247, 242, 233, 0.72) 0%, rgba(239, 231, 216, 0.78) 100%);
-    }
-    .couple-section > :not(.parallax-layer) {
+    .couple-section > * {
       position: relative;
       z-index: 1;
     }
@@ -658,8 +639,6 @@
     .reveal-item.visible { opacity: 1; transform: translateY(0); }
 
     @media (prefers-reduced-motion: reduce) {
-      .couple-section { --couple-parallax-y: 0px; }
-      .couple-section .parallax-layer { transform: scale(1.04); will-change: auto; }
       .video-stage.stage-active .stage-photo-bg { animation: none; }
       .reveal-item { opacity: 1; transform: none; transition: none; }
     }
@@ -694,7 +673,7 @@
   </div>
 </div>
 
-<!-- 2. STAGE FOTO dasar.png + ARCH FRAME + KELAMBU KAIN BEROMBAK -->
+<!-- 2. STAGE FOTO dasar.png + ARCH FRAME + KELAMBU KAIN PEKAT BEROMBAK -->
 <div class="video-stage" id="stage-section">
   <div class="stage-photo-bg" id="stagePhotoBg" aria-hidden="true"></div>
 
@@ -718,13 +697,12 @@
     </div>
   </div>
 
-  <!-- Kelambu Kain Berombak (aktif setelah klik Buka Undangan) -->
+  <!-- Kelambu Kain Pekat Berombak (menutup rapat dasar.png di awal, terbuka saat klik Buka Undangan) -->
   <canvas id="curtainCanvas" aria-hidden="true"></canvas>
 </div>
 
 <!-- 3. MEMPELAI -->
 <section id="couple-section" class="couple-section">
-  <div class="parallax-layer" data-parallax-speed="0.18" aria-hidden="true"></div>
   <p class="basmala-line reveal-item">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
   <p class="intro-copy reveal-item">
     Assalamu’alaikum Warahmatullahi Wabarakatuh<br><br>
@@ -997,12 +975,12 @@
   let archRevealedByTimer = false;
   const itemsPerPage = 5;
 
-  /* --- KELAMBU KAIN BEROMBAK & PARTIKEL KELOPAK (AKTIF SETELAH KELAMBU TERBUKA PENUH) --- */
+  /* --- KELAMBU KAIN PEKAT BEROMBAK & PARTIKEL KELOPAK --- */
   let curtainRafId = null;
   let curtainStartTime = 0;
   let curtainCompletedAt = 0;
   let curtainFullyOpen = false;
-  const CURTAIN_DURATION = 4200; // ms
+  const CURTAIN_DURATION = 4400; // ms
   let petals = [];
   let sparkles = [];
   let stageAnimationStarted = false;
@@ -1051,15 +1029,33 @@
 
   function drawCurtainSide(cctx, w, h, side, progress, timeSec) {
     const halfW = w * 0.56;
-    const openAmt = easeInOutCubic(Math.min(1, Math.max(0, (progress - 0.12) / 0.88)));
-    const alpha = progress > 0.82 ? Math.max(0, 1 - (progress - 0.82) / 0.18) : 1;
+    const openAmt = easeInOutCubic(Math.min(1, Math.max(0, (progress - 0.14) / 0.86)));
+    const alpha = progress > 0.86 ? Math.max(0, 1 - (progress - 0.86) / 0.14) : 1;
     if (alpha <= 0.01) return;
 
-    const rows = 26;
-    const cols = 14;
+    const rows = 28;
+    const cols = 16;
 
     cctx.save();
     cctx.globalAlpha = alpha;
+
+    // Lapisan dasar kelambu yang menutup rapat agar foto di belakang tidak terlihat sebelum terbuka
+    const baseCover = Math.max(0, 1 - openAmt * 1.18);
+    if (baseCover > 0.01) {
+      const baseGrad = cctx.createLinearGradient(
+        side === "left" ? 0 : w,
+        0,
+        side === "left" ? w * 0.55 : w * 0.45,
+        0
+      );
+      baseGrad.addColorStop(0, "rgba(232, 226, 211, 0.99)");
+      baseGrad.addColorStop(0.75, "rgba(241, 236, 223, 0.98)");
+      baseGrad.addColorStop(1, "rgba(247, 243, 232, 0.96)");
+      cctx.fillStyle = baseGrad;
+      const baseW = halfW * baseCover;
+      if (side === "left") cctx.fillRect(0, 0, baseW, h);
+      else cctx.fillRect(w - baseW, 0, baseW, h);
+    }
 
     for (let c = 0; c < cols; c++) {
       const u0 = c / cols;
@@ -1098,15 +1094,43 @@
       }
       cctx.closePath();
 
-      const foldLight = 0.5 + 0.5 * Math.sin(u0 * Math.PI * 5 + timeSec * 0.8);
-      const edgeFade = 1 - u0 * 0.55;
-      const rCol = Math.round(244 + foldLight * 11);
-      const gCol = Math.round(241 + foldLight * 12);
-      const bCol = Math.round(229 + foldLight * 16);
-      const stripAlpha = (0.30 + foldLight * 0.38) * edgeFade;
+      // Lipatan kain pekat dengan bayangan lembah & kilau puncak emas lembut
+      const foldWave = Math.sin(u0 * Math.PI * 6 + timeSec * 0.75);
+      const foldLight = 0.5 + 0.5 * foldWave;
+      const rCol = Math.round(212 + foldLight * 36);
+      const gCol = Math.round(207 + foldLight * 38);
+      const bCol = Math.round(191 + foldLight * 42);
+      const stripAlpha = 0.88 + foldLight * 0.11;
 
       cctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${stripAlpha.toFixed(3)})`;
       cctx.fill();
+
+      // Garis bayangan lembut di sela lipatan agar kelambu terasa bervolume
+      cctx.strokeStyle = `rgba(142, 131, 108, ${(0.18 * (1 - foldLight)).toFixed(3)})`;
+      cctx.lineWidth = 1.2;
+      cctx.stroke();
+    }
+
+    // Lis renda emas tipis di tepi dalam kelambu
+    const trimAlpha = Math.max(0, 1 - openAmt * 1.25) * 0.75;
+    if (trimAlpha > 0.02) {
+      cctx.strokeStyle = `rgba(217, 184, 124, ${trimAlpha.toFixed(3)})`;
+      cctx.lineWidth = 2.2;
+      cctx.beginPath();
+      for (let r = 0; r <= rows; r++) {
+        const v = r / rows;
+        const y = v * h;
+        const bottomLag = 0.75 + v * 0.35;
+        const pull = openAmt * halfW * 1.15 * bottomLag;
+        const wave = Math.sin(v * Math.PI * 3.2 + timeSec * 1.7 + 6.4) * 18;
+        const gather = 1 - openAmt * 0.72;
+        const edgeX = side === "left"
+          ? (halfW * gather) - pull * 0.25 + wave * (1 - openAmt * 0.4)
+          : w - (halfW * gather) + pull * 0.25 + wave * (1 - openAmt * 0.4);
+        if (r === 0) cctx.moveTo(edgeX, y);
+        else cctx.lineTo(edgeX, y);
+      }
+      cctx.stroke();
     }
 
     cctx.restore();
@@ -1140,7 +1164,7 @@
       const pw = pCanvas.width;
       const ph = pCanvas.height;
 
-      // 1. Kelambu kain berombak di atas panggung
+      // 1. Kelambu kain pekat berombak di atas panggung
       const progress = (now - curtainStartTime) / CURTAIN_DURATION;
       cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
 
@@ -1286,12 +1310,12 @@
     if (!el || !String(rawBg || "").trim()) return;
     bindBg(rawBg, (u) => {
       if (el.id === "couple-section") {
-        const layer = el.querySelector(".parallax-layer");
-        if (layer) {
-          layer.style.backgroundImage = `url('${u}')`;
-          layer.classList.add("has-custom-bg");
-          return;
-        }
+        el.style.backgroundColor = "#f6f0e4";
+        el.style.backgroundImage = `url('${u}')`;
+        el.style.backgroundSize = "100% auto";
+        el.style.backgroundPosition = "top center";
+        el.style.backgroundRepeat = "no-repeat";
+        return;
       }
       el.style.backgroundImage = overlayCss ? `${overlayCss}, url('${u}')` : `url('${u}')`;
       el.style.backgroundSize = "cover";
@@ -1469,54 +1493,11 @@
       document.getElementById("namaTamu").classList.add("hidden");
     }
 
-    /* PARALAKS HALUS & AMAN KHUSUS #couple-section */
-    const coupleSection = document.getElementById("couple-section");
-    const coupleParallaxLayer = coupleSection?.querySelector(".parallax-layer");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let coupleInView = true;
-    let rafPending = false;
-
-    function updateCoupleParallax() {
-      rafPending = false;
-      if (!coupleSection || !coupleParallaxLayer) return;
-      if (reducedMotion.matches) {
-        coupleSection.style.setProperty("--couple-parallax-y", "0px");
-        return;
-      }
-      const rect = coupleSection.getBoundingClientRect();
-      const vh = window.innerHeight || 1;
-      const progress = (vh * 0.5 - (rect.top + rect.height * 0.5)) / (vh + rect.height);
-      const clamped = Math.max(-1, Math.min(1, progress));
-      const speed = parseFloat(coupleParallaxLayer.dataset.parallaxSpeed || "0.18");
-      const maxShift = Math.min(72, rect.height * 0.08);
-      const offsetY = Math.round(clamped * speed * vh * 0.45 * (maxShift / 48));
-      coupleSection.style.setProperty("--couple-parallax-y", `${offsetY}px`);
-    }
-
-    function scheduleCoupleParallax() {
-      if (!coupleInView || rafPending) return;
-      rafPending = true;
-      window.requestAnimationFrame(updateCoupleParallax);
-    }
-
-    if (coupleSection) {
-      const parallaxIo = new IntersectionObserver(entries => {
-        coupleInView = entries.some(entry => entry.isIntersecting);
-        if (coupleInView) scheduleCoupleParallax();
-      }, { rootMargin: "120px 0px 120px 0px", threshold: 0 });
-      parallaxIo.observe(coupleSection);
-    }
-
     window.addEventListener("scroll", () => {
       const total = document.documentElement.scrollHeight - window.innerHeight;
       document.getElementById("topProgress").style.width = total > 0 ? (window.scrollY / total * 100) + "%" : "0%";
-      scheduleCoupleParallax();
     }, { passive: true });
-    window.addEventListener("resize", () => {
-      scheduleCoupleParallax();
-      resizeStageCanvases();
-    }, { passive: true });
-    updateCoupleParallax();
+    window.addEventListener("resize", resizeStageCanvases, { passive: true });
     resizeStageCanvases();
 
     const io = new IntersectionObserver(entries => {
@@ -1562,7 +1543,7 @@
 
       playMusicSafe();
 
-      // Jalankan kelambu kain berombak di atas dasar.png; kelopak & debu emas baru aktif setelah kelambu terbuka penuh
+      // Jalankan kelambu kain pekat berombak di atas dasar.png; kelopak & debu emas baru aktif setelah kelambu terbuka penuh
       startStageCurtainAndParticles();
 
       // Bingkai arch mulai tampil lembut saat kelambu sudah hampir terbuka
@@ -1571,7 +1552,7 @@
           archRevealedByTimer = true;
           document.getElementById("archOverlay")?.classList.add("reveal-arch");
         }
-      }, 3300);
+      }, 3400);
 
       setTimeout(() => document.getElementById("cover").style.display = "none", 1150);
     };
