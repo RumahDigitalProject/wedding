@@ -35,6 +35,7 @@
       --gallery-bg: url('dasar.webp');
       --stage-photo: url('dasar.png');
       --couple-bg: url('couple-bg.png');
+      --seam-floral: url('506892.png');
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -61,7 +62,7 @@
     .music-dock {
       position: fixed;
       right: 16px;
-      bottom: max(88px, env(safe-area-inset-bottom) + 84px);
+      bottom: max(92px, env(safe-area-inset-bottom) + 88px);
       display: inline-flex; align-items: center; gap: 8px;
       padding: 8px 12px 8px 8px;
       border-radius: 999px;
@@ -90,6 +91,57 @@
     .music-dock.playing .bars i:nth-child(3) { animation: barMove 0.8s ease-in-out infinite 0.25s; }
     @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes barMove { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+
+    /* ORNAMEN BUNGA KIRI & KANAN DI SETIAP PERBATASAN SECTION */
+    .section-seam-floral {
+      position: relative;
+      height: 0;
+      z-index: 12;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .seam-flower {
+      position: absolute;
+      top: 50%;
+      width: clamp(104px, 28vw, 178px);
+      height: auto;
+      transform: translateY(-50%);
+      filter: drop-shadow(0 8px 18px rgba(15, 24, 19, 0.18));
+      user-select: none;
+    }
+    .seam-flower.left {
+      left: -18px;
+      transform: translateY(-50%) rotate(8deg);
+    }
+    .seam-flower.right {
+      right: -18px;
+      transform: translateY(-50%) scaleX(-1) rotate(8deg);
+    }
+    .section-seam-floral.tone-light .seam-flower {
+      mix-blend-mode: multiply;
+      opacity: 0.96;
+    }
+    .section-seam-floral.tone-dark .seam-flower {
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35)) brightness(1.03);
+      opacity: 0.95;
+    }
+    .seam-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--brass);
+      color: var(--brass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
 
     /* 1. COVER EDITORIAL */
     #cover {
@@ -188,7 +240,12 @@
     }
     .video-stage::after {
       content: ''; position: absolute; inset: 0; z-index: 1;
-      background: radial-gradient(circle at 50% 45%, rgba(14, 23, 20, 0.06) 0%, rgba(14, 23, 20, 0.26) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(14, 23, 20, 0.14) 0%,
+        rgba(14, 23, 20, 0.08) 76%,
+        rgba(247, 242, 233, 0.78) 100%
+      );
       pointer-events: none;
     }
 
@@ -277,15 +334,15 @@
 
     /* 3. MEMPELAI EDITORIAL — BACKGROUND GANDA OTOMATIS BERDUPLIKAT (repeat-y) */
     .couple-section {
-      padding: 80px 20px;
+      padding: 96px 20px 104px;
       background-color: #f6f0e4;
       background-image:
         linear-gradient(
           180deg,
-          rgba(247, 242, 233, 0.56) 0%,
-          rgba(247, 242, 233, 0.24) 24%,
-          rgba(247, 242, 233, 0.34) 76%,
-          rgba(247, 242, 233, 0.62) 100%
+          rgba(247, 242, 233, 0.86) 0%,
+          rgba(247, 242, 233, 0.32) 16%,
+          rgba(247, 242, 233, 0.28) 84%,
+          rgba(31, 54, 45, 0.42) 100%
         ),
         var(--couple-bg);
       background-size: 100% 100%, 100% auto;
@@ -295,19 +352,16 @@
       position: relative;
       overflow: hidden;
     }
-    .couple-section > * {
-      position: relative;
-      z-index: 1;
-    }
+    .couple-section > * { position: relative; z-index: 1; }
     .basmala-line { font-size: 26px; color: var(--forest); margin-bottom: 14px; }
     .intro-copy {
       font-size: 13.5px; color: var(--ink); line-height: 1.85;
       max-width: 540px; margin: 0 auto 38px;
-      background: rgba(255, 253, 249, 0.78);
+      background: rgba(255, 253, 249, 0.86);
       backdrop-filter: blur(4px);
       padding: 18px 20px;
       border-radius: 18px;
-      border: 1px solid rgba(176, 141, 87, 0.25);
+      border: 1px solid rgba(176, 141, 87, 0.28);
     }
 
     .couple-stack { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 360px; margin: 0 auto; }
@@ -343,7 +397,7 @@
 
     .verse-box {
       max-width: 560px; margin: 44px auto 0; padding: 22px 24px;
-      background: rgba(255, 253, 249, 0.94);
+      background: rgba(255, 253, 249, 0.96);
       border-radius: 16px;
       border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
       box-shadow: var(--shadow);
@@ -353,8 +407,8 @@
 
     /* 4. DETAIL ACARA */
     .event-section {
-      padding: 80px 20px;
-      background: linear-gradient(180deg, rgba(31, 54, 45, 0.92), rgba(19, 36, 29, 0.95)), var(--forest);
+      padding: 96px 20px 104px;
+      background: linear-gradient(180deg, rgba(247, 242, 233, 0.25) 0%, rgba(31, 54, 45, 0.94) 14%, rgba(19, 36, 29, 0.96) 86%, rgba(239, 231, 216, 0.42) 100%), var(--forest);
       background-size: cover;
       background-position: center;
       color: #fff;
@@ -392,8 +446,8 @@
 
     /* 5. COUNTDOWN BANNER */
     .countdown-banner {
-      padding: 72px 20px;
-      background: linear-gradient(180deg, var(--paper-alt) 0%, var(--paper) 100%);
+      padding: 92px 20px 96px;
+      background: linear-gradient(180deg, rgba(31, 54, 45, 0.16) 0%, var(--paper-alt) 14%, var(--paper) 88%, var(--card) 100%);
       background-size: cover;
       background-position: center;
       text-align: center;
@@ -414,8 +468,10 @@
 
     /* 6. GALERI */
     .gallery-band {
-      padding: 80px 20px;
-      background: var(--gallery-bg) top center/contain repeat-y var(--card);
+      padding: 96px 20px 100px;
+      background:
+        linear-gradient(180deg, rgba(255, 253, 249, 0.85) 0%, rgba(255, 253, 249, 0.35) 18%, rgba(255, 253, 249, 0.35) 82%, rgba(247, 242, 233, 0.9) 100%),
+        var(--gallery-bg) top center/contain repeat-y var(--card);
       text-align: center; position: relative; overflow: hidden;
     }
     .band-title { font-family: 'Great Vibes', cursive; font-size: 46px; color: var(--forest); margin-bottom: 6px; position: relative; z-index: 2; }
@@ -448,8 +504,8 @@
 
     /* 7. WEDDING GIFT */
     .gift-band {
-      padding: 80px 20px;
-      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-alt) 100%);
+      padding: 96px 20px 100px;
+      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-alt) 85%, var(--card) 100%);
       background-size: cover;
       background-position: center;
       text-align: center;
@@ -489,8 +545,8 @@
 
     /* 8. RSVP & UCAPAN */
     .rsvp-band {
-      padding: 80px 20px;
-      background: var(--card);
+      padding: 96px 20px 104px;
+      background: linear-gradient(180deg, var(--card) 0%, var(--paper) 88%, rgba(31, 54, 45, 0.25) 100%);
       background-size: cover;
       background-position: center;
       border-top: 1px solid var(--line);
@@ -581,8 +637,8 @@
 
     /* 9. QR PASS + PENUTUP + FOOTER */
     .closing-band {
-      padding: 76px 20px 110px;
-      background: linear-gradient(180deg, rgba(31, 54, 45, 0.92), rgba(17, 32, 26, 0.96)), linear-gradient(180deg, var(--forest) 0%, #11201a 100%);
+      padding: 96px 20px 124px;
+      background: linear-gradient(180deg, rgba(31, 54, 45, 0.94), rgba(17, 32, 26, 0.98)), linear-gradient(180deg, var(--forest) 0%, #11201a 100%);
       background-size: cover;
       background-position: center;
       color: #fff; text-align: center;
@@ -692,7 +748,6 @@
 <!-- 2. STAGE FOTO dasar.png + ARCH FRAME + KELAMBU KAIN PEKAT BEROMBAK -->
 <div class="video-stage" id="stage-section">
   <div class="stage-photo-bg" id="stagePhotoBg" aria-hidden="true"></div>
-
   <div class="stage-shimmer" aria-hidden="true"></div>
   <canvas id="stageParticles" aria-hidden="true"></canvas>
 
@@ -713,8 +768,14 @@
     </div>
   </div>
 
-  <!-- Kelambu Kain Pekat Berombak -->
   <canvas id="curtainCanvas" aria-hidden="true"></canvas>
+</div>
+
+<!-- PERBATASAN 1: STAGE -> MEMPELAI -->
+<div class="section-seam-floral tone-light" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-spa"></i></span>
 </div>
 
 <!-- 3. MEMPELAI -->
@@ -760,6 +821,13 @@
   </div>
 </section>
 
+<!-- PERBATASAN 2: MEMPELAI -> ACARA -->
+<div class="section-seam-floral tone-dark" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-rings-wedding"></i></span>
+</div>
+
 <!-- 4. DETAIL ACARA -->
 <section id="event-section" class="event-section">
   <div class="event-frame reveal-item">
@@ -783,6 +851,13 @@
   </div>
 </section>
 
+<!-- PERBATASAN 3: ACARA -> COUNTDOWN -->
+<div class="section-seam-floral tone-light" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-regular fa-clock"></i></span>
+</div>
+
 <!-- 5. COUNTDOWN -->
 <section id="countdown-section" class="countdown-banner">
   <h2 class="cd-heading reveal-item">SAVE THE DATE</h2>
@@ -800,6 +875,13 @@
   </a>
 </section>
 
+<!-- PERBATASAN 4: COUNTDOWN -> GALERI -->
+<div class="section-seam-floral tone-light" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-image"></i></span>
+</div>
+
 <!-- 6. GALERI -->
 <section id="gallery-section" class="gallery-band">
   <img src="wayang.webp" alt="" class="wayang-orn wayang-l" loading="lazy">
@@ -816,6 +898,13 @@
   <img class="lightbox-pic" src="" alt="Foto Galeri">
   <span class="lb-arrow prev">❮</span>
   <span class="lb-arrow next">❯</span>
+</div>
+
+<!-- PERBATASAN 5: GALERI -> WEDDING GIFT -->
+<div class="section-seam-floral tone-light" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-gift"></i></span>
 </div>
 
 <!-- 7. WEDDING GIFT -->
@@ -843,6 +932,13 @@
     </div>
   </div>
 </section>
+
+<!-- PERBATASAN 6: WEDDING GIFT -> RSVP -->
+<div class="section-seam-floral tone-light" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-message"></i></span>
+</div>
 
 <!-- 8. RSVP & UCAPAN -->
 <section id="rsvp-section" class="rsvp-band">
@@ -879,6 +975,13 @@
     </div>
   </div>
 </section>
+
+<!-- PERBATASAN 7: RSVP -> PENUTUP -->
+<div class="section-seam-floral tone-dark" aria-hidden="true">
+  <img src="506892.png" alt="" class="seam-flower left">
+  <img src="506892.png" alt="" class="seam-flower right">
+  <span class="seam-badge"><i class="fa-solid fa-heart"></i></span>
+</div>
 
 <!-- 9. QR PASS + PENUTUP + FOOTER -->
 <div class="closing-band" id="closing-section">
@@ -1329,10 +1432,10 @@
         el.style.backgroundImage = `
           linear-gradient(
             180deg,
-            rgba(247, 242, 233, 0.56) 0%,
-            rgba(247, 242, 233, 0.24) 24%,
-            rgba(247, 242, 233, 0.34) 76%,
-            rgba(247, 242, 233, 0.62) 100%
+            rgba(247, 242, 233, 0.86) 0%,
+            rgba(247, 242, 233, 0.32) 16%,
+            rgba(247, 242, 233, 0.28) 84%,
+            rgba(31, 54, 45, 0.42) 100%
           ),
           url('${u}')
         `;
@@ -1706,10 +1809,13 @@
           document.documentElement.style.setProperty("--gallery-bg", `url('${u}')`);
           const gal = document.getElementById("gallery-section");
           if (gal) {
-            gal.style.backgroundImage = `url('${u}')`;
-            gal.style.backgroundSize = "contain";
-            gal.style.backgroundRepeat = "repeat-y";
-            gal.style.backgroundPosition = "top center";
+            gal.style.backgroundImage = `
+              linear-gradient(180deg, rgba(255, 253, 249, 0.85) 0%, rgba(255, 253, 249, 0.35) 18%, rgba(255, 253, 249, 0.35) 82%, rgba(247, 242, 233, 0.9) 100%),
+              url('${u}')
+            `;
+            gal.style.backgroundSize = "100% 100%, contain";
+            gal.style.backgroundRepeat = "no-repeat, repeat-y";
+            gal.style.backgroundPosition = "top center, top center";
           }
         });
       }
@@ -1718,7 +1824,7 @@
       applySectionBackground(
         document.getElementById("event-section"),
         info.eventBg,
-        "linear-gradient(180deg, rgba(31, 54, 45, 0.88), rgba(19, 36, 29, 0.94))"
+        "linear-gradient(180deg, rgba(247, 242, 233, 0.25) 0%, rgba(31, 54, 45, 0.94) 14%, rgba(19, 36, 29, 0.96) 86%, rgba(239, 231, 216, 0.42) 100%)"
       );
       applySectionBackground(document.getElementById("countdown-section"), info.countdownBg);
       applySectionBackground(document.getElementById("gift-section"), info.giftBg);
@@ -1726,7 +1832,7 @@
       applySectionBackground(
         document.getElementById("closing-section"),
         info.closingBg,
-        "linear-gradient(180deg, rgba(31, 54, 45, 0.9), rgba(17, 32, 26, 0.96))"
+        "linear-gradient(180deg, rgba(31, 54, 45, 0.94), rgba(17, 32, 26, 0.98))"
       );
 
       if (info.bingkaiFoto) {
